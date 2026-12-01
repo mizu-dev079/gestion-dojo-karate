@@ -8,7 +8,7 @@ export const titulos = {
   renovarPlan: 'Renovar plan',
   asistencia: 'Registrar asistencia',
   congelar: 'Congelar plan',
-  recuperar: 'Brindar recuperación',
+  recuperar: 'Autorizar recuperación',
   revocarRecuperacion: 'Revocar recuperación',
   solicitarCongelamiento: 'Solicitar congelamiento',
   resolverSolicitud: 'Resolver solicitud',
@@ -205,7 +205,11 @@ export default function FormularioAccion({
         )}
         <div className="flex flex-wrap gap-2">
           <button type="submit" className={boton}>
-            {ocupado ? 'Guardando…' : titulos[accion]}
+            {ocupado
+              ? 'Guardando…'
+              : accion === 'resolverSolicitud'
+                ? 'Guardar decisión'
+                : titulos[accion]}
           </button>
           <button type="button" onClick={cerrar} className={secundario}>
             Cancelar

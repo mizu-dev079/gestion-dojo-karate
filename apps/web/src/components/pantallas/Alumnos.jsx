@@ -5,6 +5,7 @@ import { useSesion } from '../../hooks/useSesion.js';
 import { apiFetch, leerRespuesta } from '../../lib/api.js';
 import { etiquetaTurno } from '../../lib/clases.js';
 import { actualizarNavegacion } from '../../lib/navegacion.js';
+import { ordenarPorNombre } from '../../lib/personas.js';
 import FichaAlumnoAdministracion from '../alumnos/FichaAlumnoAdministracion.jsx';
 import Mensaje from '../Mensaje.jsx';
 import IconoPerfil from '../perfiles/IconoPerfil.jsx';
@@ -75,7 +76,7 @@ export default function Alumnos() {
             listaProfesores.filter((p) => p.estado === 'activo' && p.nombre).map((p) => p.nombre),
           ),
         ].sort();
-        setAlumnos(datos);
+        setAlumnos(ordenarPorNombre(datos));
         setPlanes(catalogo);
         setProfesores(actuales);
         setProfesor((seleccionado) => (actuales.includes(seleccionado) ? seleccionado : ''));

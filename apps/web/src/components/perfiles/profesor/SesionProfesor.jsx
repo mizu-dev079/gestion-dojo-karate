@@ -1,4 +1,5 @@
 import { etiquetaTurno } from '../../../lib/clases.js';
+import { ordenarPorNombre } from '../../../lib/personas.js';
 import { etiquetasAsistencia } from '../../../lib/seguimiento.js';
 import ImagenClase from '../../ImagenClase.jsx';
 import IconoPerfil from '../IconoPerfil.jsx';
@@ -113,7 +114,7 @@ export default function SesionProfesor({
           <p className="text-sm text-gray-500">No hay alumnos inscritos en este turno.</p>
         )}
         <ul>
-          {sesionTurno.alumnos.map((alumno) => (
+          {ordenarPorNombre(sesionTurno.alumnos).map((alumno) => (
             <li key={alumno.id} className="asistente-fila" data-estado={alumno.estado}>
               <div className="asistente-fila__identidad">
                 <span className="perfil-avatar" aria-hidden="true">

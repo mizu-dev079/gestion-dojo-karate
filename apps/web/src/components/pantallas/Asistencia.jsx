@@ -6,6 +6,7 @@ import { useSesion } from '../../hooks/useSesion.js';
 import { apiFetch, leerRespuesta } from '../../lib/api.js';
 import { etiquetaTurno } from '../../lib/clases.js';
 import { hoyLima as hoy } from '../../lib/fechas.js';
+import { ordenarPorNombre } from '../../lib/personas.js';
 import { etiquetasAsistencia as etiquetas } from '../../lib/seguimiento.js';
 import ImagenClase from '../ImagenClase.jsx';
 import Mensaje from '../Mensaje.jsx';
@@ -289,7 +290,7 @@ export default function Asistencia() {
               <p className="text-sm">No hay alumnos inscritos en este grupo.</p>
             )}
             <ul className="asistencia-directorio">
-              {s.alumnos.map((a) => (
+              {ordenarPorNombre(s.alumnos).map((a) => (
                 <li key={a.id} className="asistente-fila">
                   <div className="asistente-datos">
                     <p className="font-semibold">{a.nombre}</p>

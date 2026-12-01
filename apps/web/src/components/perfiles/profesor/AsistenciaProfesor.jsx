@@ -6,6 +6,7 @@ import { useSesion } from '../../../hooks/useSesion.js';
 import { apiFetch, leerRespuesta } from '../../../lib/api.js';
 import { sesionesDelTurno } from '../../../lib/clases.js';
 import { actualizarNavegacion } from '../../../lib/navegacion.js';
+import { ordenarPorNombre } from '../../../lib/personas.js';
 import { etiquetasAsistencia as etiquetas } from '../../../lib/seguimiento.js';
 import Mensaje from '../../Mensaje.jsx';
 import SelectorDiasAsistencia from '../../SelectorDiasAsistencia.jsx';
@@ -72,7 +73,7 @@ export default function AsistenciaProfesor({
         setErrorCarga('');
         setSesiones(sesionesDelTurno(resultadoSesiones.sesiones ?? [], turnoSeleccionado));
         setAlumnos(
-          (resultadoAlumnos ?? []).filter(
+          ordenarPorNombre(resultadoAlumnos ?? []).filter(
             (a) => !turnoSeleccionado || String(a.claseId) === String(turnoSeleccionado),
           ),
         );

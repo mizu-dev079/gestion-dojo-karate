@@ -3,8 +3,16 @@ import { fechaVisible } from '../../../lib/fechas.js';
 import { limiteRecuperaciones as base } from '../../../lib/seguimiento.js';
 import FormularioAccion from '../../FormularioAccion.jsx';
 import ResumenPersona from '../../ResumenPersona.jsx';
+import IconoPerfil from '../IconoPerfil.jsx';
 
-export default function FichaAlumnoProfesor({ alumno, seleccion, setSeleccion, ocupado, guardar }) {
+export default function FichaAlumnoProfesor({
+  alumno,
+  seleccion,
+  setSeleccion,
+  ocupado,
+  guardar,
+  soloSolicitudes = false,
+}) {
   const [expandido, setExpandido] = useState(false);
   const s = alumno.seguimiento;
   const pausa = s.congelamientos.at(-1);
@@ -38,17 +46,18 @@ export default function FichaAlumnoProfesor({ alumno, seleccion, setSeleccion, o
       {(expandido || tieneAccionActiva) && (
         <div id={contenidoId} className="persona-ficha__contenido space-y-3">
           {/* Datos del plan */}
-          {s.plan ? (
-            <p className="text-gray-600">
-              <strong className="text-gray-800">Plan:</strong> {s.plan.dias.join(', ')} ·{' '}
-              {s.plan.cantidad} clases por paquete
-            </p>
-          ) : (
-            <p className="text-red-700">El alumno no tiene un plan activo asignado.</p>
-          )}
+          {!soloSolicitudes &&
+            (s.plan ? (
+              <p className="text-gray-600">
+                <strong className="text-gray-800">Plan:</strong> {s.plan.dias.join(', ')} ·{' '}
+                {s.plan.cantidad} clases por paquete
+              </p>
+            ) : (
+              <p className="text-red-700">El alumno no tiene un plan activo asignado.</p>
+            ))}
 
           {/* Información si el plan está congelado */}
-          {s.congelado && pausa && (
+          {!soloSolicitudes && s.congelado && pausa && (
             <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-amber-900 space-y-1.5">
               <p>
                 <strong>Plan en pausa:</strong>{' '}
@@ -61,7 +70,7 @@ export default function FichaAlumnoProfesor({ alumno, seleccion, setSeleccion, o
                 type="button"
                 disabled={ocupado}
                 onClick={() => guardar(alumno.id, { accion: 'reactivar', version: s.version })}
-                className="rounded-lg bg-dojo-600 px-3 py-1 font-semibold text-white hover:bg-dojo-700 disabled:opacity-50"
+                className="ficha-accion ficha-accion--principal"
               >
                 Reactivar plan
               </button>
@@ -69,43 +78,40 @@ export default function FichaAlumnoProfesor({ alumno, seleccion, setSeleccion, o
           )}
 
           {/* Solicitudes de congelamiento del alumno */}
-          {s.solicitudes
-            .filter((r) => r.estado === 'pendiente')
-            .map((r) => (
-              <div
-                key={r.id}
-                className={`rounded-lg border p-2.5 space-y-1.5 ${
-                  r.estado === 'pendiente'
-                    ? 'border-amber-300 bg-amber-50/80 text-amber-900'
-                    : 'border-gray-200 bg-white text-gray-700'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <strong>Solicitud de congelamiento ({r.estado})</strong>
-                  <span className="text-gray-500">{fechaVisible(r.fecha)}</span>
-                </div>
-                <p>
-                  Motivo: {r.motivo}
-                  {r.hasta ? ` · Regreso estimado: ${fechaVisible(r.hasta)}` : ''}
-                </p>
-                {r.respuesta && <p className="text-gray-600">Respuesta: {r.respuesta}</p>}
-
-                {r.estado === 'pendiente' && (
-                  <button
-                    type="button"
-                    disabled={ocupado}
-                    onClick={() => abrir('resolverSolicitud', { id: r.id })}
-                    className="rounded-lg border border-gray-300 bg-white px-3 py-1 font-semibold text-gray-800 hover:bg-gray-50"
-                  >
-                    Revisar solicitud
-                  </button>
-                )}
+          {solicitudesPendientes.map((r) => (
+            <div key={r.id} className="space-y-2 rounded-lg bg-gray-50 p-3 text-gray-700">
+              <div className="flex flex-wrap items-start justify-between gap-1">
+                <strong className="text-sm text-gray-900">Congelamiento solicitado</strong>
+                <span className="text-xs text-gray-500">{fechaVisible(r.fecha)}</span>
               </div>
-            ))}
+              <p>
+                Motivo: {r.motivo}
+                {r.hasta ? ` · Regreso estimado: ${fechaVisible(r.hasta)}` : ''}
+              </p>
+              {r.respuesta && <p className="text-gray-600">Respuesta: {r.respuesta}</p>}
+
+              {!(
+                tieneAccionActiva &&
+                seleccion.accion === 'resolverSolicitud' &&
+                seleccion.id === r.id
+              ) && (
+                <button
+                  type="button"
+                  disabled={ocupado}
+                  onClick={() => abrir('resolverSolicitud', { id: r.id })}
+                  className="ficha-accion ficha-accion--principal"
+                >
+                  <IconoPerfil nombre="postulaciones" size={15} />
+                  Revisar solicitud
+                </button>
+              )}
+            </div>
+          ))}
 
           {/* Formulario de acción contextual */}
           {tieneAccionActiva && (
             <FormularioAccion
+              key={`${alumno.id}-${seleccion.accion}-${seleccion.id ?? ''}`}
               alumno={alumno}
               seleccion={seleccion}
               ocupado={ocupado}
@@ -115,15 +121,16 @@ export default function FichaAlumnoProfesor({ alumno, seleccion, setSeleccion, o
           )}
 
           {/* Las acciones se concentran en el formulario mientras está abierto. */}
-          {s.plan && !tieneAccionActiva && (
+          {!soloSolicitudes && s.plan && !tieneAccionActiva && (
             <div className="pt-1 flex flex-wrap gap-2">
-              {!s.congelado && (
+              {!s.congelado && solicitudesPendientes.length === 0 && (
                 <button
                   type="button"
                   disabled={ocupado}
                   onClick={() => abrir('congelar')}
-                  className="min-h-11 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-100"
+                  className="ficha-accion"
                 >
+                  <IconoPerfil nombre="pausa" size={15} />
                   Congelar
                 </button>
               )}
@@ -131,15 +138,16 @@ export default function FichaAlumnoProfesor({ alumno, seleccion, setSeleccion, o
                 type="button"
                 disabled={ocupado}
                 onClick={() => abrir('recuperar')}
-                className="min-h-11 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-100"
+                className="ficha-accion"
               >
-                Brindar recuperación
+                <IconoPerfil nombre="historial" size={15} />
+                Autorizar recuperación
               </button>
             </div>
           )}
 
           {/* Historial colapsable */}
-          {s.plan && (
+          {!soloSolicitudes && s.plan && (
             <details className="pt-2 border-t border-gray-200/80">
               <summary className="cursor-pointer font-semibold text-gray-600 hover:text-gray-900">
                 Historial del alumno

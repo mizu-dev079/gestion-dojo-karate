@@ -66,7 +66,7 @@ html[data-perfil="administrador"]
   font-size: 1rem;
 }
 
-html[data-perfil="administrador"] .admin-content :is(button, summary) {
+html[data-perfil="administrador"] .admin-content :is(button, summary):not(.asistente-boton) {
   min-height: 2.75rem;
 }
 

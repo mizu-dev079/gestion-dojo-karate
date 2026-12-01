@@ -8,6 +8,7 @@ import {
   clasesDelProfesor as obtenerClasesDelProfesor,
 } from '../../../lib/clases.js';
 import { actualizarNavegacion } from '../../../lib/navegacion.js';
+import { ordenarPorNombre } from '../../../lib/personas.js';
 import { primerNombre } from '../../../lib/seguimiento.js';
 import { agruparClases } from '../../../lib/turnos.js';
 import Mensaje from '../../Mensaje.jsx';
@@ -47,7 +48,7 @@ export default function MisClases() {
 
       if (carga !== cargaActual.current) return;
       setErrorCarga('');
-      setAlumnos(datosAlumnos ?? []);
+      setAlumnos(ordenarPorNombre(datosAlumnos ?? []));
       const turnosPlanos = (datosCatalogo.clases ?? []).flatMap((c) => c.turnos ?? [c]);
       setCatalogoClases(turnosPlanos);
     } catch (error) {
@@ -224,15 +225,15 @@ export default function MisClases() {
 
       {/* Sección desplegable de solicitudes pendientes (si existen y se activan) */}
       {mostrarSolicitudes && alumnosConSolicitudes.length > 0 && (
-        <section className="rounded-2xl border-2 border-amber-200 bg-amber-50/50 p-5 shadow-sm space-y-3">
+        <section className="solicitudes-profesor space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-sm text-amber-900 flex items-center gap-2">
-              <IconoPerfil nombre="postulaciones" size={18} /> Solicitudes pendientes de revisión
+            <h3 className="font-bold text-sm text-gray-900 flex items-center gap-2">
+              <IconoPerfil nombre="postulaciones" size={17} /> Solicitudes pendientes
             </h3>
             <button
               type="button"
               onClick={() => setMostrarSolicitudes(false)}
-              className="text-xs font-semibold text-gray-500 hover:text-gray-800"
+              className="solicitudes-profesor__cerrar text-xs font-semibold text-gray-500 hover:text-gray-800"
             >
               Cerrar
             </button>
@@ -247,6 +248,7 @@ export default function MisClases() {
                 setSeleccion={setSeleccionSolicitud}
                 ocupado={ocupado}
                 guardar={guardarAlumno}
+                soloSolicitudes
               />
             ))}
           </div>
