@@ -2,7 +2,7 @@ import { diasCortos, etiquetaTurno } from '../lib/clases.js';
 import IndicadorCupos from './IndicadorCupos.jsx';
 import IconoPerfil from './perfiles/IconoPerfil.jsx';
 
-export default function TarjetaClase({ clase, dias, onEditar, ocupado = false }) {
+export default function TarjetaClase({ clase, dias }) {
   const tituloId = `clase-${clase.id}`;
   const turno = etiquetaTurno(clase);
   const diasCompletos = dias || 'Días por confirmar';
@@ -16,16 +16,6 @@ export default function TarjetaClase({ clase, dias, onEditar, ocupado = false })
     <article aria-labelledby={tituloId} className="turno-tarjeta">
       <div className="turno-tarjeta__cabecera">
         <h2 id={tituloId}>{turno}</h2>
-        <button
-          type="button"
-          disabled={ocupado}
-          onClick={() => onEditar(clase)}
-          className="turno-tarjeta__editar"
-          aria-label={`Editar ${turno.toLowerCase()} de ${clase.claseNombre ?? clase.nivel}`}
-          title="Editar turno"
-        >
-          <IconoPerfil nombre="editar" size={18} />
-        </button>
       </div>
       {clase.configurado === false && (
         <p className="turno-tarjeta__aviso">
