@@ -66,6 +66,7 @@ describe('Postulaciones y cupos', () => {
     expect(respuesta).toEqual({
       id: expect.any(Number),
       estado: 'pendiente',
+      seguimiento: expect.any(String),
       mensaje: expect.any(String),
     });
     expect(postulaciones[0]).toMatchObject({
@@ -73,6 +74,49 @@ describe('Postulaciones y cupos', () => {
       estado: 'pendiente',
       consentimientoVersion: '2026-10-27',
       consentimientoFecha: '2026-10-27T17:00:00.000Z',
+    });
+  });
+  it.each([
+    ['pendiente', 'pendiente'],
+    ['aceptado', 'aceptado'],
+    ['aprobado', 'aceptado'],
+    ['rechazado', 'rechazado'],
+    ['ignorado', 'cerrado'],
+  ])(
+    'el enlace consulta el estado actual %s sin devolver datos personales',
+    async (actual, visible) => {
+      const respuesta = await service.crearPostulacion(datos);
+      postulaciones[0].estado = actual;
+      const seguimiento = await service.obtenerSeguimiento(respuesta.seguimiento);
+      expect(seguimiento).toEqual({
+        id: respuesta.id,
+        estado: visible,
+        fechaPostulacion: postulaciones[0].fechaPostulacion,
+        clase: {
+          nombre: clase.nivel,
+          turno: '',
+          frecuencia: clase.frecuencia,
+          horaInicio: clase.horaInicio,
+          horaFin: clase.horaFin,
+          sede: clase.sede,
+        },
+      });
+      expect(guardar).toHaveBeenCalledTimes(1);
+      expect(actualizarEstado).not.toHaveBeenCalled();
+    },
+  );
+  it('un enlace no permite consultar un registro recreado con el mismo ID', async () => {
+    const respuesta = await service.crearPostulacion(datos);
+    postulaciones[0].fechaPostulacion = '2026-10-28T17:00:00.000Z';
+    await expect(service.obtenerSeguimiento(respuesta.seguimiento)).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+  it('no permite consultar una postulación eliminada', async () => {
+    const respuesta = await service.crearPostulacion(datos);
+    postulaciones.length = 0;
+    await expect(service.obtenerSeguimiento(respuesta.seguimiento)).rejects.toMatchObject({
+      status: 404,
     });
   });
   it('admite postulaciones de un grupo permanente sin fechas de inicio ni fin', async () => {

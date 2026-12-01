@@ -42,6 +42,7 @@ export default function FormularioPostulacion() {
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
   const [solicitud, setSolicitud] = useState(null);
+  const [enlaceSeguimiento, setEnlaceSeguimiento] = useState('');
   const [reintento, setReintento] = useState(0);
   const bloqueo = useRef(false);
   const aviso = useRef(null);
@@ -167,6 +168,11 @@ export default function FormularioPostulacion() {
       }
       const resultado = await respuesta.json().catch(() => ({}));
       setSolicitud(resultado.id ? `SOL-${resultado.id}` : null);
+      if (resultado.seguimiento) {
+        const enlace = new URL('/mi-postulacion', window.location.origin);
+        enlace.hash = new URLSearchParams({ clave: resultado.seguimiento }).toString();
+        setEnlaceSeguimiento(enlace.toString());
+      }
       setEnviado(true);
     } catch (error) {
       setErrorEnvio(
@@ -239,7 +245,7 @@ export default function FormularioPostulacion() {
                 solicitud
               />
               <p className="mt-2 text-sm text-gray-500">
-                Guarda este número para consultar tu postulación.
+                Guarda este número como referencia de tu postulación.
               </p>
             </div>
           )}
@@ -249,6 +255,14 @@ export default function FormularioPostulacion() {
             El dojo revisará tu postulación y se pondrá en contacto contigo. Este envío todavía no
             confirma una vacante.
           </p>
+          {enlaceSeguimiento && (
+            <a
+              href={enlaceSeguimiento}
+              className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gray-900 px-4 py-3 font-semibold text-white hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+            >
+              Ver mi postulación <span aria-hidden="true">→</span>
+            </a>
+          )}
         </section>
       ) : (
         <form onSubmit={enviar} className="space-y-5" aria-busy={enviando || cargando}>
@@ -371,7 +385,7 @@ export default function FormularioPostulacion() {
             {fechaNacimiento && <p className="text-sm text-gray-600">Edad: {edad} años</p>}
             {esMenor && (
               <section
-                className="space-y-5 border-t border-dojo-100 pt-5"
+                className="space-y-5 rounded-2xl bg-white p-5 shadow-sm"
                 aria-label="Datos del apoderado"
               >
                 <h2 className="text-lg font-bold text-gray-900">Datos del apoderado</h2>

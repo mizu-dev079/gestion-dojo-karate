@@ -19,7 +19,7 @@ export class PostulacionesRepository {
     return crearClienteSheets();
   }
 
-  async obtenerTodas() {
+  async obtenerTodas(): Promise<Postulacion[]> {
     const libro = await libroNuevo();
     if (libro) return leerPostulaciones(await libro.leer());
     const sheets = await this.obtenerSheets();

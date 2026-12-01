@@ -1,3 +1,4 @@
+import type { PostulacionDto } from '@dojo/shared';
 import type { INestApplication } from '@nestjs/common';
 import { ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -12,6 +13,8 @@ describe('Postulación pública (HTTP, repositorios simulados)', () => {
   let inicio: string;
   let fin: string;
   let cupos: number;
+  let postulaciones: PostulacionDto[];
+  const obtenerTodas = vi.fn();
   const datos = {
     claseId: 1,
     nombre: 'Alumno Ejemplo',
@@ -24,7 +27,12 @@ describe('Postulación pública (HTTP, repositorios simulados)', () => {
     inicio = '2020-01-01';
     fin = '2099-12-31';
     cupos = 3;
-    guardar.mockReset().mockImplementation(async (valor) => valor);
+    postulaciones = [];
+    obtenerTodas.mockReset().mockImplementation(async () => postulaciones);
+    guardar.mockReset().mockImplementation(async (valor) => {
+      postulaciones.push(valor);
+      return valor;
+    });
     const modulo = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(ClasesRepository)
       .useValue({
@@ -44,7 +52,7 @@ describe('Postulación pública (HTTP, repositorios simulados)', () => {
         ],
       })
       .overrideProvider(PostulacionesRepository)
-      .useValue({ obtenerTodas: async () => [], guardar })
+      .useValue({ obtenerTodas, guardar })
       .compile();
     app = modulo.createNestApplication();
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
@@ -79,6 +87,48 @@ describe('Postulación pública (HTTP, repositorios simulados)', () => {
     inicio = '2099-10-31';
     await request(app.getHttpServer()).post('/clases/postulaciones').send(datos).expect(201);
     expect(guardar).toHaveBeenCalledWith(expect.objectContaining({ estado: 'pendiente' }));
+  });
+  it('devuelve un enlace privado y permite volver a consultar una decisión sin sesión', async () => {
+    const creada = await request(app.getHttpServer())
+      .post('/clases/postulaciones')
+      .send(datos)
+      .expect(201);
+    expect(creada.headers['cache-control']).toBe('no-store');
+    const clave = creada.body.seguimiento;
+    const consultar = () =>
+      request(app.getHttpServer())
+        .get('/clases/postulaciones/seguimiento')
+        .set('X-Seguimiento', clave);
+    const pendiente = await consultar().expect(200);
+    expect(pendiente.headers['cache-control']).toBe('no-store');
+    expect(pendiente.body.estado).toBe('pendiente');
+    postulaciones[0].estado = 'aceptado';
+    const aceptada = await consultar().expect(200);
+    expect(aceptada.body.estado).toBe('aceptado');
+    expect(aceptada.body).not.toHaveProperty('correo');
+    expect(aceptada.body).not.toHaveProperty('nombre');
+    expect(aceptada.body).not.toHaveProperty('nombreCompletoApoderado');
+    expect(guardar).toHaveBeenCalledTimes(1);
+    await request(app.getHttpServer()).get('/clases/postulaciones').expect(401);
+  });
+  it('rechaza consultas por número de solicitud o clave alterada antes de leer el repositorio', async () => {
+    const creada = await request(app.getHttpServer()).post('/clases/postulaciones').send(datos);
+    obtenerTodas.mockClear();
+    for (const clave of [undefined, `SOL-${creada.body.id}`, `x${creada.body.seguimiento}`]) {
+      let consulta = request(app.getHttpServer()).get('/clases/postulaciones/seguimiento');
+      if (clave) consulta = consulta.set('X-Seguimiento', clave);
+      await consulta.expect(404);
+    }
+    expect(obtenerTodas).not.toHaveBeenCalled();
+  });
+  it('limita las consultas sin consumir el límite de envío de nuevas postulaciones', async () => {
+    for (let i = 0; i < 30; i++)
+      await request(app.getHttpServer()).get('/clases/postulaciones/seguimiento').expect(404);
+    const limitada = await request(app.getHttpServer())
+      .get('/clases/postulaciones/seguimiento')
+      .expect(429);
+    expect(Number(limitada.headers['retry-after'])).toBeGreaterThan(0);
+    await request(app.getHttpServer()).post('/clases/postulaciones').send(datos).expect(201);
   });
   it('mantiene cerrada una clase finalizada', async () => {
     fin = '2020-01-31';

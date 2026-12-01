@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
+  Headers,
   MethodNotAllowedException,
   Param,
   Post,
@@ -17,7 +19,10 @@ import { Public } from '../common/decorators/public.decorator.js';
 import { ClasesService } from './clases.service.js';
 import { CrearPostulacionDto } from './dto/crear-postulacion.dto.js';
 import { EditarClaseDto } from './dto/editar-clase.dto.js';
-import { PostulacionesRateLimitGuard } from './postulaciones-rate-limit.guard.js';
+import {
+  PostulacionesRateLimitGuard,
+  SeguimientoPostulacionRateLimitGuard,
+} from './postulaciones-rate-limit.guard.js';
 
 @Controller('clases')
 export class ClasesController {
@@ -44,6 +49,14 @@ export class ClasesController {
     return this.clasesService.obtenerPostulaciones();
   }
 
+  @Public()
+  @Get('postulaciones/seguimiento')
+  @Header('Cache-Control', 'no-store')
+  @UseGuards(SeguimientoPostulacionRateLimitGuard)
+  obtenerSeguimiento(@Headers('x-seguimiento') clave?: string) {
+    return this.clasesService.obtenerSeguimiento(clave);
+  }
+
   // NUEVA: pública, la usa el formulario del QR.
   // Debe ir DESPUÉS de @Get("postulaciones").
   @Public()
@@ -65,6 +78,7 @@ export class ClasesController {
   // Pública: es el envío del formulario del QR.
   @Public()
   @Post('postulaciones')
+  @Header('Cache-Control', 'no-store')
   @UseGuards(PostulacionesRateLimitGuard)
   crearPostulacion(
     @Body(

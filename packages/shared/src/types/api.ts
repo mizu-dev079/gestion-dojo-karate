@@ -72,6 +72,20 @@ export interface PostulacionDto {
   consentimientoFecha?: string;
 }
 
+export interface SeguimientoPostulacionDto {
+  id: number;
+  estado: 'pendiente' | 'aceptado' | 'rechazado' | 'cerrado';
+  fechaPostulacion: string;
+  clase: {
+    nombre: string;
+    turno: string;
+    frecuencia: string[];
+    horaInicio: string;
+    horaFin: string;
+    sede: string;
+  };
+}
+
 export interface ProfesorDto {
   telefono?: string;
   correo?: string;

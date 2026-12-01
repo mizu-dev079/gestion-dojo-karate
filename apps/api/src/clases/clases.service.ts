@@ -1,13 +1,15 @@
-import { ESTADOS_POSTULACION, ocupaCupo } from '@dojo/shared';
+import { ESTADOS_POSTULACION, ocupaCupo, type SeguimientoPostulacionDto } from '@dojo/shared';
 import {
   BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { env } from '../config/env.js';
 import { libroNuevo } from '../portal/libro.js';
 import { validarEdadTurno } from '../portal/registros.js';
 import { catalogo, prepararTurnos } from '../portal/turnos.js';
+import { crearClaveSeguimiento, verificarClaveSeguimiento } from './clave-seguimiento.js';
 import { enClaseCompartida } from './cola-clases.js';
 import { CrearPostulacionDto } from './dto/crear-postulacion.dto.js';
 import { EditarClaseDto } from './dto/editar-clase.dto.js';
@@ -120,6 +122,46 @@ export class ClasesService {
     return (await this.postulacionesRepository.obtenerTodas()).filter((p) => p.origen !== 'manual');
   }
 
+  async obtenerSeguimiento(clave?: string): Promise<SeguimientoPostulacionDto> {
+    // Valida la firma antes de consultar Sheets, sin permitir búsquedas por ID público.
+    const referencia = verificarClaveSeguimiento(clave, env.JWT_SECRET);
+    const postulaciones = await this.postulacionesRepository.obtenerTodas();
+    const postulacion = postulaciones.find(
+      (p) =>
+        p.id === referencia.id &&
+        p.origen !== 'manual' &&
+        Math.floor(Date.parse(p.fechaPostulacion) / 1000) === referencia.fecha,
+    );
+    if (!postulacion) throw new NotFoundException('El enlace de seguimiento no es válido.');
+    const estado =
+      postulacion.estado === 'pendiente'
+        ? 'pendiente'
+        : ocupaCupo(postulacion.estado)
+          ? 'aceptado'
+          : postulacion.estado === 'rechazado'
+            ? 'rechazado'
+            : 'cerrado';
+    // Lista explícita: no devuelve nombre, contactos, apoderado ni notas internas.
+    return {
+      id: postulacion.id,
+      estado,
+      fechaPostulacion: postulacion.fechaPostulacion,
+      clase: {
+        nombre: postulacion.nivel,
+        turno: postulacion.turno ?? '',
+        frecuencia: Array.isArray(postulacion.frecuencia)
+          ? postulacion.frecuencia
+          : String(postulacion.frecuencia ?? '')
+              .split(',')
+              .map((dia) => dia.trim())
+              .filter(Boolean),
+        horaInicio: postulacion.horaInicio,
+        horaFin: postulacion.horaFin,
+        sede: postulacion.sede,
+      },
+    };
+  }
+
   async crearPostulacion(datos: CrearPostulacionDto) {
     return this.enClase(datos.turnoId ?? datos.claseId, async () => {
       const clase = await this.obtenerClase(datos.turnoId ?? datos.claseId);
@@ -214,6 +256,11 @@ export class ClasesService {
       return {
         id: postulacion.id,
         estado: postulacion.estado,
+        seguimiento: crearClaveSeguimiento(
+          postulacion.id,
+          postulacion.fechaPostulacion,
+          env.JWT_SECRET,
+        ),
         mensaje: 'Postulación registrada correctamente.',
       };
     });

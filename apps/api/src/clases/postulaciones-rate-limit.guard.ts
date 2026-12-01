@@ -11,7 +11,10 @@ import type { Request, Response } from 'express';
 @Injectable()
 export class PostulacionesRateLimitGuard implements CanActivate {
   private readonly intentos = new Map<string, { cantidad: number; hasta: number }>();
-  private readonly ventanaMs = 15 * 60 * 1000;
+  protected readonly ventanaMs = 15 * 60 * 1000;
+  protected readonly limite: number = 5;
+  protected readonly mensaje: string =
+    'Has enviado demasiadas solicitudes. Espera unos minutos antes de volver a intentarlo.';
 
   canActivate(context: ExecutionContext): boolean {
     const ahora = Date.now();
@@ -34,15 +37,20 @@ export class PostulacionesRateLimitGuard implements CanActivate {
       this.intentos.set(ip, registro);
     }
 
-    if (registro.cantidad >= 5) {
+    if (registro.cantidad >= this.limite) {
       response.setHeader('Retry-After', Math.ceil((registro.hasta - ahora) / 1000));
-      throw new HttpException(
-        'Has enviado demasiadas solicitudes. Espera unos minutos antes de volver a intentarlo.',
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
+      throw new HttpException(this.mensaje, HttpStatus.TOO_MANY_REQUESTS);
     }
 
     registro.cantidad += 1;
     return true;
   }
+}
+
+/** Las consultas no consumen el límite de envío del formulario. */
+@Injectable()
+export class SeguimientoPostulacionRateLimitGuard extends PostulacionesRateLimitGuard {
+  protected readonly ventanaMs = 60 * 1000;
+  protected readonly limite = 30;
+  protected readonly mensaje = 'Has realizado muchas consultas. Intenta de nuevo en un minuto.';
 }

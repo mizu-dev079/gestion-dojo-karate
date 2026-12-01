@@ -183,6 +183,31 @@ describe('Portal sobre la nueva estructura de Sheets (HTTP y persistencia reales
       .send({ id, estado: 'aceptado' })
       .expect(201);
   }
+  it('el enlace sobrevive a la persistencia de fechas en Sheets y refleja la admisión sin escribir al consultar', async () => {
+    const creada = await api()
+      .post('/clases/postulaciones')
+      .send({
+        nombre: 'Ana Seguimiento',
+        telefono: '999888777',
+        correo: 'seguimiento@example.com',
+        fechaNacimiento: '2000-01-01',
+        claseId: 11,
+        consentimiento: true,
+      })
+      .expect(201);
+    const consultar = () =>
+      api().get('/clases/postulaciones/seguimiento').set('X-Seguimiento', creada.body.seguimiento);
+    const escrituras = batchUpdate.mock.calls.length;
+    const pendiente = await consultar().expect(200);
+    expect(pendiente.body.estado).toBe('pendiente');
+    expect(batchUpdate).toHaveBeenCalledTimes(escrituras);
+    await aceptar(creada.body.id);
+    const despuesDeAceptar = batchUpdate.mock.calls.length;
+    const aceptada = await consultar().expect(200);
+    expect(aceptada.body.estado).toBe('aceptado');
+    expect(aceptada.body.id).toBe(creada.body.id);
+    expect(batchUpdate).toHaveBeenCalledTimes(despuesDeAceptar);
+  });
   async function alumnoManual(usuario = 'alumno.manual') {
     const r = await api()
       .post('/cuentas')
