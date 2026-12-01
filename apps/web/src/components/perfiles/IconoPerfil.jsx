@@ -22,6 +22,7 @@ const trazos = {
   flecha: ['M5 12h14', 'm13 6 6 6-6 6'],
   presente: ['m5 12 4 4L19 6'],
   falta: ['M6 6l12 12M18 6 6 18'],
+  copiar: ['M9 9h12v12H9z', 'M5 15H3V3h12v2'],
 };
 export default function IconoPerfil({ nombre, size = 22 }) {
   return (

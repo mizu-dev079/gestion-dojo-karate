@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { API_URL } from '../../lib/api.js';
 import { etiquetaTurno } from '../../lib/clases.js';
+import CopiarEnlace from '../CopiarEnlace.jsx';
 import ImagenClase from '../ImagenClase.jsx';
 import IndicadorCupos from '../IndicadorCupos.jsx';
 import MarcaDojo from '../MarcaDojo.jsx';
@@ -45,6 +46,7 @@ export default function FormularioPostulacion() {
   const bloqueo = useRef(false);
   const aviso = useRef(null);
   const confirmacion = useRef(null);
+  const avisoDatos = useRef(null);
   const hoy = fechaEnLima();
   const fechaMinima = new Date(`${hoy}T12:00:00Z`);
   fechaMinima.setUTCFullYear(fechaMinima.getUTCFullYear() - 101);
@@ -225,19 +227,19 @@ export default function FormularioPostulacion() {
         <section
           ref={confirmacion}
           tabIndex={-1}
-          className="space-y-5 rounded-2xl bg-white p-5 shadow-sm"
+          className="postulacion-confirmacion space-y-5 rounded-2xl bg-white p-5 shadow-sm"
           aria-label="Confirmación de postulación"
         >
-          <p className="text-lg font-bold text-green-800">¡Postulación enviada!</p>
           {solicitud && (
-            <div className="rounded-xl border border-green-100 bg-green-50 p-4">
-              <p className="text-sm text-green-800">Número de solicitud</p>
-              <p className="mt-1 break-all font-mono text-lg font-bold text-green-900">
-                {solicitud}
-              </p>
-              <p className="mt-2 text-sm text-green-800">
-                Guarda este número o una captura de esta pantalla para consultar tu postulación con
-                el dojo.
+            <div>
+              <CopiarEnlace
+                enlace={solicitud}
+                etiqueta="Número de solicitud"
+                mensajeCopiado="Número de solicitud copiado al portapapeles."
+                solicitud
+              />
+              <p className="mt-2 text-sm text-gray-500">
+                Guarda este número para consultar tu postulación.
               </p>
             </div>
           )}
@@ -415,35 +417,34 @@ export default function FormularioPostulacion() {
                 </label>
               </section>
             )}
-            <section
-              className="rounded-xl bg-dojo-50 p-4 text-sm leading-6 text-gray-700"
-              aria-label="Uso de datos personales"
-            >
-              <h2 className="font-bold text-gray-900">Uso de tus datos</h2>
-              <p className="mt-2">
-                El dojo utilizará los datos del postulante y, cuando corresponda, de su apoderado
-                para evaluar esta postulación, gestionar los cupos y comunicar su resultado. Se
-                almacenan en una hoja de Google Sheets administrada por el dojo. Puedes solicitar al
-                administrador del dojo información, corrección o eliminación de tus datos.
-              </p>
-              <p className="mt-2">
-                Esta autorización se limita a la gestión de tu postulación; no incluye publicidad.
-              </p>
-              <label className="mt-4 flex min-h-11 cursor-pointer items-start gap-3">
-                <input
-                  className="mt-1 h-5 w-5 shrink-0 accent-dojo-700"
-                  type="checkbox"
-                  name="consentimiento"
-                  required
-                />
-                <span>
+            <div className="flex items-start gap-2 text-xs leading-5 text-gray-600">
+              <input
+                id="consentimiento"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-dojo-700"
+                type="checkbox"
+                name="consentimiento"
+                required
+              />
+              <div>
+                <label htmlFor="consentimiento" className="block cursor-pointer">
                   {esMenor
-                    ? 'Soy el apoderado y autorizo el uso de mis datos y los del menor para gestionar esta postulación.'
-                    : 'He leído el aviso y autorizo el uso de mis datos para gestionar esta postulación.'}{' '}
-                  *
+                    ? 'Autorizo mis datos y los del menor.'
+                    : 'Autorizo mis datos para postular.'}
+                </label>
+                <span className="block">
+                  <button
+                    type="button"
+                    className="aviso-datos-enlace cursor-pointer text-dojo-700 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dojo-700"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      avisoDatos.current?.showModal();
+                    }}
+                  >
+                    Leer aviso de privacidad
+                  </button>
                 </span>
-              </label>
-            </section>
+              </div>
+            </div>
           </fieldset>
           {errorEnvio && (
             <div
@@ -464,6 +465,33 @@ export default function FormularioPostulacion() {
           </button>
         </form>
       )}
+      <dialog
+        ref={avisoDatos}
+        aria-labelledby="titulo-aviso-datos"
+        className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border-0 bg-white p-5 text-sm leading-6 text-gray-700 shadow-xl backdrop:bg-black/40"
+      >
+        <h2 id="titulo-aviso-datos" className="text-lg font-bold text-gray-900">
+          Uso de tus datos
+        </h2>
+        <p className="mt-3">
+          El dojo utilizará los datos del postulante y, cuando corresponda, de su apoderado para
+          evaluar esta postulación, gestionar los cupos y comunicar su resultado. Se almacenan en
+          una hoja de Google Sheets administrada por el dojo. Puedes solicitar al administrador del
+          dojo información, corrección o eliminación de tus datos.
+        </p>
+        <p className="mt-3">
+          Esta autorización se limita a la gestión de tu postulación; no incluye publicidad.
+          {esMenor &&
+            ' Si el postulante es menor de edad, la autorización corresponde a su apoderado.'}
+        </p>
+        <button
+          type="button"
+          className="mt-4 min-h-11 w-full cursor-pointer rounded-xl bg-dojo-700 px-4 py-2 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dojo-700"
+          onClick={() => avisoDatos.current?.close()}
+        >
+          Cerrar
+        </button>
+      </dialog>
     </main>
   );
 }

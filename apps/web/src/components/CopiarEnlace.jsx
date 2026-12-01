@@ -1,6 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import IconoPerfil from './perfiles/IconoPerfil.jsx';
 
-export default function CopiarEnlace({ enlace }) {
+export default function CopiarEnlace({
+  enlace,
+  etiqueta = 'Enlace del formulario',
+  mensajeCopiado = 'Enlace copiado al portapapeles.',
+  solicitud = false,
+}) {
   const id = useId();
   const campo = useRef(null);
   const temporizador = useRef(null);
@@ -51,7 +57,7 @@ export default function CopiarEnlace({ enlace }) {
   return (
     <div className="mt-4">
       <label htmlFor={id} className="mb-2 block text-sm font-semibold text-gray-700">
-        Enlace del formulario
+        {etiqueta}
       </label>
       <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2">
         <input
@@ -62,23 +68,37 @@ export default function CopiarEnlace({ enlace }) {
           value={enlace}
           onFocus={(event) => event.currentTarget.select()}
           aria-describedby={estado === 'error' ? `${id}-error` : undefined}
-          className="min-w-0 flex-1 rounded-lg bg-transparent px-2 text-base text-gray-600"
+          className={
+            solicitud
+              ? 'numero-solicitud min-w-0 flex-1 rounded-lg bg-transparent px-2 font-mono text-sm font-semibold text-gray-900'
+              : 'min-w-0 flex-1 rounded-lg bg-transparent px-2 text-base text-gray-600'
+          }
         />
         <button
           type="button"
           onClick={copiar}
           disabled={!enlace}
-          className="min-h-11 shrink-0 rounded-lg bg-white px-3 text-sm font-semibold text-dojo-700 shadow-sm transition hover:bg-dojo-50 disabled:opacity-50"
+          aria-label={solicitud ? 'Copiar número de solicitud' : undefined}
+          className={
+            solicitud
+              ? 'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 disabled:opacity-50'
+              : 'min-h-11 shrink-0 rounded-lg bg-white px-3 text-sm font-semibold text-dojo-700 shadow-sm transition hover:bg-dojo-50 disabled:opacity-50'
+          }
         >
-          {estado === 'copiado' ? '¡Copiado!' : 'Copiar'}
+          {solicitud && (
+            <IconoPerfil nombre={estado === 'copiado' ? 'presente' : 'copiar'} size={18} />
+          )}
+          <span className={solicitud ? 'max-[400px]:sr-only' : undefined}>
+            {estado === 'copiado' ? '¡Copiado!' : 'Copiar'}
+          </span>
         </button>
       </div>
       <p role="status" className="sr-only">
-        {estado === 'copiado' ? 'Enlace copiado al portapapeles.' : ''}
+        {estado === 'copiado' ? mensajeCopiado : ''}
       </p>
       {estado === 'error' && (
         <p id={`${id}-error`} role="alert" className="mt-2 text-sm text-amber-800">
-          No se pudo copiar automáticamente. Mantén presionado el enlace y elige Copiar, o
+          No se pudo copiar automáticamente. Mantén presionado el texto y elige Copiar, o
           selecciónalo y cópialo manualmente.
         </p>
       )}
