@@ -191,146 +191,150 @@ export default function Asistencia() {
   return (
     <main className="space-y-4 p-4" aria-busy={ocupado || cargando}>
       <Mensaje aviso={aviso} />
-      <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
-        <h2 className="perfil-titulo">
-          <span className="perfil-icono">
-            <IconoPerfil nombre="calendario" />
-          </span>
-          Registro diario
-        </h2>
-
-        <SelectorDiasAsistencia
-          fecha={fecha}
-          maximo={maximo}
-          cambiar={(dia) => {
-            if (dia !== fecha) {
-              setCargando(true);
-              setFecha(dia);
-            }
-          }}
-          disabled={ocupado || cargando}
-        />
-        <button
-          className="asistencia-actualizar"
-          disabled={ocupado || cargando}
-          type="button"
-          onClick={() => ejecutar(cargar)}
-        >
-          <IconoPerfil nombre="actualizar" size={17} /> Actualizar
-        </button>
-      </section>
-      {!datos && (
-        <p role="status">
-          {ocupado || cargando
-            ? 'Cargando sesiones…'
-            : 'No se pudo cargar la lista. Utiliza Actualizar lista para reintentar.'}
-        </p>
-      )}
-      {datos?.sesiones.length === 0 && <p>No hay sesiones asignadas para esta fecha.</p>}
-      {datos?.sesiones.map((s) => (
-        <details
-          key={s.claseId}
-          name="asistencia-clases"
-          className="asistencia-turno rounded-2xl border border-gray-200 bg-white"
-        >
-          <summary className="asistencia-turno__titulo">
-            <ImagenClase nombre={s.nivel} compacta />
-            <span>
-              <strong>{s.nivel}</strong>
-              <span>
-                {etiquetaTurno(s) !== 'Horario' && `${etiquetaTurno(s)} · `}
-                {s.horaInicio}–{s.horaFin}
-                {s.estado === 'cancelada' && ' · Cancelada'}
-              </span>
+      <div className="asistencia-distribucion space-y-4">
+        <section className="asistencia-fecha space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
+          <h2 className="perfil-titulo">
+            <span className="perfil-icono">
+              <IconoPerfil nombre="calendario" />
             </span>
-            <IconoPerfil nombre="flecha" size={18} />
-          </summary>
-          <div className="asistencia-turno__contenido space-y-3">
-            <p className="text-sm">
-              {s.sede} ·{' '}
-              {s.estado === 'cancelada'
-                ? 'Cancelada por el dojo'
-                : s.estado === 'realizada'
-                  ? 'Realizada'
-                  : 'Programada'}
+            Registro diario
+          </h2>
+
+          <SelectorDiasAsistencia
+            fecha={fecha}
+            maximo={maximo}
+            cambiar={(dia) => {
+              if (dia !== fecha) {
+                setCargando(true);
+                setFecha(dia);
+              }
+            }}
+            disabled={ocupado || cargando}
+          />
+          <button
+            className="asistencia-actualizar"
+            disabled={ocupado || cargando}
+            type="button"
+            onClick={() => ejecutar(cargar)}
+          >
+            <IconoPerfil nombre="actualizar" size={17} /> Actualizar
+          </button>
+        </section>
+        <div className="asistencia-registros space-y-4">
+          {!datos && (
+            <p role="status">
+              {ocupado || cargando
+                ? 'Cargando sesiones…'
+                : 'No se pudo cargar la lista. Utiliza Actualizar lista para reintentar.'}
             </p>
-            <p className="text-sm">
-              Profesor responsable: <strong>{s.profesor || 'Sin asignar'}</strong> ·{' '}
-              {etiquetas[s.asistenciaProfesor]}
-              {!s.profesorId && ' (requiere asignación por administración)'}
-            </p>
-            {s.estado !== 'cancelada' && (
-              <button
-                className={boton}
-                type="button"
-                disabled={ocupado || cargando}
-                onClick={() => setGestion(gestion === s.claseId ? null : s.claseId)}
-              >
-                Gestionar sesión
-              </button>
-            )}
-            {gestion === s.claseId && s.estado !== 'cancelada' && (
-              <GestionSesion
-                sesion={s}
-                profesores={datos.profesores}
-                ocupado={ocupado}
-                guardar={guardar}
-                cerrar={() => setGestion(null)}
-              />
-            )}
-            {s.estado === 'cancelada' && (
-              <p className="text-sm text-dojo-700">
-                No se descuenta saldo ni se utiliza recuperación. {s.auditoria.at(-1)?.motivo}
-              </p>
-            )}
-            <h4 className="font-semibold">
-              Alumnos · {s.alumnos.filter((a) => a.programado).length} programados
-            </h4>
-            {s.alumnos.length === 0 && (
-              <p className="text-sm">No hay alumnos inscritos en este grupo.</p>
-            )}
-            <ul className="asistencia-directorio">
-              {ordenarPorNombre(s.alumnos).map((a) => (
-                <li key={a.id} className="asistente-fila">
-                  <div className="asistente-datos">
-                    <p className="font-semibold">{a.nombre}</p>
-                    <p className="text-sm text-gray-600">
-                      {etiquetas[a.estado] ?? a.estado} · {a.pendientes} clases pendientes
-                    </p>
-                  </div>
-                  {s.estado !== 'cancelada' && a.programado && (
-                    <fieldset
-                      className="asistente-acciones"
-                      aria-label={`Asistencia de ${a.nombre}`}
-                    >
-                      {[
-                        ['presente', 'Presente'],
-                        ['falta', 'Faltó'],
-                        ['avisada', 'Avisó ausencia'],
-                      ].map(([estado, texto]) => (
-                        <button
-                          key={estado}
-                          type="button"
-                          className="asistente-boton"
-                          aria-pressed={a.estado === estado}
-                          disabled={ocupado || (fecha > hoy() && estado !== 'avisada')}
-                          onClick={() => marcar(a, estado)}
+          )}
+          {datos?.sesiones.length === 0 && <p>No hay sesiones asignadas para esta fecha.</p>}
+          {datos?.sesiones.map((s) => (
+            <details
+              key={s.claseId}
+              name="asistencia-clases"
+              className="asistencia-turno rounded-2xl border border-gray-200 bg-white"
+            >
+              <summary className="asistencia-turno__titulo">
+                <ImagenClase nombre={s.nivel} compacta />
+                <span>
+                  <strong>{s.nivel}</strong>
+                  <span>
+                    {etiquetaTurno(s) !== 'Horario' && `${etiquetaTurno(s)} · `}
+                    {s.horaInicio}–{s.horaFin}
+                    {s.estado === 'cancelada' && ' · Cancelada'}
+                  </span>
+                </span>
+                <IconoPerfil nombre="flecha" size={18} />
+              </summary>
+              <div className="asistencia-turno__contenido space-y-3">
+                <p className="text-sm">
+                  {s.sede} ·{' '}
+                  {s.estado === 'cancelada'
+                    ? 'Cancelada por el dojo'
+                    : s.estado === 'realizada'
+                      ? 'Realizada'
+                      : 'Programada'}
+                </p>
+                <p className="text-sm">
+                  Profesor responsable: <strong>{s.profesor || 'Sin asignar'}</strong> ·{' '}
+                  {etiquetas[s.asistenciaProfesor]}
+                  {!s.profesorId && ' (requiere asignación por administración)'}
+                </p>
+                {s.estado !== 'cancelada' && (
+                  <button
+                    className={boton}
+                    type="button"
+                    disabled={ocupado || cargando}
+                    onClick={() => setGestion(gestion === s.claseId ? null : s.claseId)}
+                  >
+                    Gestionar sesión
+                  </button>
+                )}
+                {gestion === s.claseId && s.estado !== 'cancelada' && (
+                  <GestionSesion
+                    sesion={s}
+                    profesores={datos.profesores}
+                    ocupado={ocupado}
+                    guardar={guardar}
+                    cerrar={() => setGestion(null)}
+                  />
+                )}
+                {s.estado === 'cancelada' && (
+                  <p className="text-sm text-dojo-700">
+                    No se descuenta saldo ni se utiliza recuperación. {s.auditoria.at(-1)?.motivo}
+                  </p>
+                )}
+                <h4 className="font-semibold">
+                  Alumnos · {s.alumnos.filter((a) => a.programado).length} programados
+                </h4>
+                {s.alumnos.length === 0 && (
+                  <p className="text-sm">No hay alumnos inscritos en este grupo.</p>
+                )}
+                <ul className="asistencia-directorio">
+                  {ordenarPorNombre(s.alumnos).map((a) => (
+                    <li key={a.id} className="asistente-fila">
+                      <div className="asistente-datos">
+                        <p className="font-semibold">{a.nombre}</p>
+                        <p className="text-sm text-gray-600">
+                          {etiquetas[a.estado] ?? a.estado} · {a.pendientes} clases pendientes
+                        </p>
+                      </div>
+                      {s.estado !== 'cancelada' && a.programado && (
+                        <fieldset
+                          className="asistente-acciones"
+                          aria-label={`Asistencia de ${a.nombre}`}
                         >
-                          <IconoPerfil
-                            nombre={estado === 'avisada' ? 'calendario' : estado}
-                            size={16}
-                          />
-                          {texto}
-                        </button>
-                      ))}
-                    </fieldset>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </details>
-      ))}
+                          {[
+                            ['presente', 'Presente'],
+                            ['falta', 'Faltó'],
+                            ['avisada', 'Avisó ausencia'],
+                          ].map(([estado, texto]) => (
+                            <button
+                              key={estado}
+                              type="button"
+                              className="asistente-boton"
+                              aria-pressed={a.estado === estado}
+                              disabled={ocupado || (fecha > hoy() && estado !== 'avisada')}
+                              onClick={() => marcar(a, estado)}
+                            >
+                              <IconoPerfil
+                                nombre={estado === 'avisada' ? 'calendario' : estado}
+                                size={16}
+                              />
+                              {texto}
+                            </button>
+                          ))}
+                        </fieldset>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
     </main>
   );
 }

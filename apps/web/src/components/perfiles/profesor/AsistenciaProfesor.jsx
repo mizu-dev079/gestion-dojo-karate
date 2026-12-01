@@ -314,178 +314,185 @@ export default function AsistenciaProfesor({
       )}
       <Mensaje aviso={aviso} />
 
-      <section className="perfil-tarjeta perfil-selector-diario space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
-        <h2 className="perfil-titulo">
-          <span className="perfil-icono">
-            <IconoPerfil nombre="calendario" />
-          </span>
-          Fecha de asistencia
-        </h2>
-        <SelectorDiasAsistencia
-          fecha={fecha}
-          maximo={limite}
-          cambiar={elegirFecha}
-          disabled={cargando || ocupado}
-        />
-        <button
-          type="button"
-          disabled={ocupado || cargando}
-          onClick={cargar}
-          className="min-h-11 font-semibold text-dojo-700"
-        >
-          Actualizar asistencia
-        </button>
-      </section>
-
-      {cargando ? (
-        <p role="status">Cargando sesiones…</p>
-      ) : errorCarga ? (
-        <div role="alert" className="rounded-xl border border-dojo-100 bg-white p-4 text-dojo-800">
-          <p>{errorCarga}</p>
+      <div className={`asistencia-distribucion ${incrustada ? 'space-y-4' : 'space-y-5'}`}>
+        <section className="asistencia-fecha perfil-tarjeta perfil-selector-diario space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
+          <h2 className="perfil-titulo">
+            <span className="perfil-icono">
+              <IconoPerfil nombre="calendario" />
+            </span>
+            Fecha de asistencia
+          </h2>
+          <SelectorDiasAsistencia
+            fecha={fecha}
+            maximo={limite}
+            cambiar={elegirFecha}
+            disabled={cargando || ocupado}
+          />
           <button
             type="button"
-            disabled={ocupado}
-            onClick={() => cargar()}
-            className="mt-2 min-h-11 font-semibold"
+            disabled={ocupado || cargando}
+            onClick={cargar}
+            className="min-h-11 font-semibold text-dojo-700"
           >
-            Reintentar
+            Actualizar asistencia
           </button>
-        </div>
-      ) : (
-        <>
-          <section id="asistencia-propia" className="jornada-sesiones space-y-4">
-            <h2 className="sr-only">Mi asistencia</h2>
-            <span id="asistencia-alumnos" className="ancla-asistencia" />
-            {!sesiones.length && (
-              <div className="portal-vacio">
-                <IconoPerfil nombre="calendario" size={30} />
-                <p>No hay turnos asignados para esta fecha.</p>
-              </div>
-            )}
-            {sesiones.map((sesionTurno) => (
-              <SesionProfesor
-                key={sesionTurno.claseId}
-                sesionTurno={sesionTurno}
-                ocupado={ocupado}
-                gestionProfesor={gestionProfesor}
-                setGestionProfesor={setGestionProfesor}
-                confirmarProfesor={confirmarProfesor}
-                marcarAlumno={marcarAlumno}
-              />
-            ))}
-          </section>
+        </section>
 
-          <details
-            id="recuperaciones"
-            className="perfil-tarjeta space-y-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
-          >
-            <summary className="perfil-titulo">
-              <span className="perfil-icono">
-                <IconoPerfil nombre="historial" />
-              </span>
-              Ausencias y recuperaciones
-              <span className="detalle-flecha" aria-hidden="true">
-                ⌄
-              </span>
-            </summary>
-            {justificaciones.map(({ alumno, asistencia }) => (
-              <div
-                key={`${alumno.id}-${asistencia.fecha}`}
-                className="space-y-2 rounded-xl border border-gray-200 p-3"
+        <div className={`asistencia-registros ${incrustada ? 'space-y-4' : 'space-y-5'}`}>
+          {cargando ? (
+            <p role="status">Cargando sesiones…</p>
+          ) : errorCarga ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-dojo-100 bg-white p-4 text-dojo-800"
+            >
+              <p>{errorCarga}</p>
+              <button
+                type="button"
+                disabled={ocupado}
+                onClick={() => cargar()}
+                className="mt-2 min-h-11 font-semibold"
               >
-                <div className="perfil-asistencia-nombre">
-                  <span className="perfil-avatar" aria-hidden="true">
-                    {alumno.nombre
-                      .trim()
-                      .split(/\s+/)
-                      .slice(0, 2)
-                      .map((n) => n[0])
-                      .join('')}
+                Reintentar
+              </button>
+            </div>
+          ) : (
+            <>
+              <section id="asistencia-propia" className="jornada-sesiones space-y-4">
+                <h2 className="sr-only">Mi asistencia</h2>
+                <span id="asistencia-alumnos" className="ancla-asistencia" />
+                {!sesiones.length && (
+                  <div className="portal-vacio">
+                    <IconoPerfil nombre="calendario" size={30} />
+                    <p>No hay turnos asignados para esta fecha.</p>
+                  </div>
+                )}
+                {sesiones.map((sesionTurno) => (
+                  <SesionProfesor
+                    key={sesionTurno.claseId}
+                    sesionTurno={sesionTurno}
+                    ocupado={ocupado}
+                    gestionProfesor={gestionProfesor}
+                    setGestionProfesor={setGestionProfesor}
+                    confirmarProfesor={confirmarProfesor}
+                    marcarAlumno={marcarAlumno}
+                  />
+                ))}
+              </section>
+
+              <details
+                id="recuperaciones"
+                className="perfil-tarjeta space-y-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
+              >
+                <summary className="perfil-titulo">
+                  <span className="perfil-icono">
+                    <IconoPerfil nombre="historial" />
                   </span>
-                  <p className="font-bold">{alumno.nombre}</p>
-                </div>
-                <p className="text-sm text-gray-600">
-                  {alumno.clase?.turno} · {capitalizar(fechaEspañol(asistencia.fecha))}
-                </p>
-                <p className="text-sm">
-                  {recuperada(alumno, asistencia.fecha)
-                    ? 'Recuperación autorizada'
-                    : etiquetas[asistencia.estado]}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {puedeRecuperar(alumno, asistencia) && (
-                    <button
-                      type="button"
-                      disabled={ocupado}
-                      onClick={() => {
-                        setAlumnoSeleccionado(alumno);
-                        setFechaAusencia(asistencia.fecha);
-                        setMotivoJustificacion('');
-                        setJustificacionesAbiertas(true);
-                      }}
-                      className="min-h-11 rounded-xl bg-dojo-600 px-3 py-2 font-semibold text-white"
-                    >
-                      Autorizar recuperación
-                    </button>
-                  )}
-                  {asistencia.estado === 'avisada' &&
-                    asistencia.fecha >= hoy &&
-                    !recuperada(alumno, asistencia.fecha) && (
+                  Ausencias y recuperaciones
+                  <span className="detalle-flecha" aria-hidden="true">
+                    ⌄
+                  </span>
+                </summary>
+                {justificaciones.map(({ alumno, asistencia }) => (
+                  <div
+                    key={`${alumno.id}-${asistencia.fecha}`}
+                    className="space-y-2 rounded-xl border border-gray-200 p-3"
+                  >
+                    <div className="perfil-asistencia-nombre">
+                      <span className="perfil-avatar" aria-hidden="true">
+                        {alumno.nombre
+                          .trim()
+                          .split(/\s+/)
+                          .slice(0, 2)
+                          .map((n) => n[0])
+                          .join('')}
+                      </span>
+                      <p className="font-bold">{alumno.nombre}</p>
+                    </div>
+                    <p className="text-sm text-gray-600">
+                      {alumno.clase?.turno} · {capitalizar(fechaEspañol(asistencia.fecha))}
+                    </p>
+                    <p className="text-sm">
+                      {recuperada(alumno, asistencia.fecha)
+                        ? 'Recuperación autorizada'
+                        : etiquetas[asistencia.estado]}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {puedeRecuperar(alumno, asistencia) && (
+                        <button
+                          type="button"
+                          disabled={ocupado}
+                          onClick={() => {
+                            setAlumnoSeleccionado(alumno);
+                            setFechaAusencia(asistencia.fecha);
+                            setMotivoJustificacion('');
+                            setJustificacionesAbiertas(true);
+                          }}
+                          className="min-h-11 rounded-xl bg-dojo-600 px-3 py-2 font-semibold text-white"
+                        >
+                          Autorizar recuperación
+                        </button>
+                      )}
+                      {asistencia.estado === 'avisada' &&
+                        asistencia.fecha >= hoy &&
+                        !recuperada(alumno, asistencia.fecha) && (
+                          <button
+                            type="button"
+                            disabled={ocupado}
+                            onClick={() => retirarAviso(alumno, asistencia)}
+                            className="min-h-11 rounded-xl border border-dojo-600 px-3 py-2 font-semibold text-dojo-700"
+                          >
+                            Retirar aviso
+                          </button>
+                        )}
+                    </div>
+                  </div>
+                ))}
+                {!justificaciones.length && (
+                  <p className="text-sm text-gray-600">No hay ausencias registradas.</p>
+                )}
+                {justificacionesAbiertas && alumnoSeleccionado && (
+                  <form
+                    onSubmit={registrarJustificacion}
+                    className="space-y-3 rounded-xl bg-dojo-50 p-4"
+                  >
+                    <p className="font-bold">
+                      {alumnoSeleccionado.nombre} · {fechaEspañol(fechaAusencia)}
+                    </p>
+                    <label className="block text-sm font-semibold">
+                      Motivo de recuperación
+                      <textarea
+                        required
+                        maxLength={300}
+                        value={motivoJustificacion}
+                        onChange={(event) => setMotivoJustificacion(event.target.value)}
+                        className="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2"
+                      />
+                    </label>
+                    <div className="flex gap-2">
+                      <button
+                        type="submit"
+                        disabled={ocupado || !motivoJustificacion.trim()}
+                        className="min-h-11 rounded-xl bg-dojo-600 px-3 py-2 font-semibold text-white"
+                      >
+                        Autorizar
+                      </button>
                       <button
                         type="button"
                         disabled={ocupado}
-                        onClick={() => retirarAviso(alumno, asistencia)}
-                        className="min-h-11 rounded-xl border border-dojo-600 px-3 py-2 font-semibold text-dojo-700"
+                        onClick={cerrarFormularioJustificacion}
+                        className="min-h-11 rounded-xl border border-gray-300 px-3 py-2"
                       >
-                        Retirar aviso
+                        Cancelar
                       </button>
-                    )}
-                </div>
-              </div>
-            ))}
-            {!justificaciones.length && (
-              <p className="text-sm text-gray-600">No hay ausencias registradas.</p>
-            )}
-            {justificacionesAbiertas && alumnoSeleccionado && (
-              <form
-                onSubmit={registrarJustificacion}
-                className="space-y-3 rounded-xl bg-dojo-50 p-4"
-              >
-                <p className="font-bold">
-                  {alumnoSeleccionado.nombre} · {fechaEspañol(fechaAusencia)}
-                </p>
-                <label className="block text-sm font-semibold">
-                  Motivo de recuperación
-                  <textarea
-                    required
-                    maxLength={300}
-                    value={motivoJustificacion}
-                    onChange={(event) => setMotivoJustificacion(event.target.value)}
-                    className="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2"
-                  />
-                </label>
-                <div className="flex gap-2">
-                  <button
-                    type="submit"
-                    disabled={ocupado || !motivoJustificacion.trim()}
-                    className="min-h-11 rounded-xl bg-dojo-600 px-3 py-2 font-semibold text-white"
-                  >
-                    Autorizar
-                  </button>
-                  <button
-                    type="button"
-                    disabled={ocupado}
-                    onClick={cerrarFormularioJustificacion}
-                    className="min-h-11 rounded-xl border border-gray-300 px-3 py-2"
-                  >
-                    Cancelar
-                  </button>
-                </div>
-              </form>
-            )}
-          </details>
-        </>
-      )}
+                    </div>
+                  </form>
+                )}
+              </details>
+            </>
+          )}
+        </div>
+      </div>
     </Contenedor>
   );
 }

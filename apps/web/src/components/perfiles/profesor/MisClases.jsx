@@ -180,165 +180,170 @@ export default function MisClases() {
     >
       <Mensaje aviso={aviso} />
       {errorVisible}
-      {/* Hero del profesor: Resumen general y acceso a solicitudes */}
-      <header className="perfil-hero profesor-bienvenida">
-        <p className="perfil-eyebrow">Tus clases</p>
-        <h2 className="perfil-saludo">
-          {clasesDelProfesor[0]?.profesor
-            ? `Hola, ${primerNombre(clasesDelProfesor[0].profesor)}`
-            : 'Tus clases'}
-        </h2>
+      <div className="profesor-distribucion space-y-5">
+        <div className="profesor-resumen space-y-5">
+          {/* Hero del profesor: Resumen general y acceso a solicitudes */}
+          <header className="perfil-hero profesor-bienvenida">
+            <p className="perfil-eyebrow">Tus clases</p>
+            <h2 className="perfil-saludo">
+              {clasesDelProfesor[0]?.profesor
+                ? `Hola, ${primerNombre(clasesDelProfesor[0].profesor)}`
+                : 'Tus clases'}
+            </h2>
 
-        <div className="perfil-resumen">
-          <div>
-            <strong>{cargando ? '—' : grupos.length}</strong>
-            <span>{grupos.length === 1 ? 'Clase asignada' : 'Clases asignadas'}</span>
-          </div>
-          <div>
-            <strong>{cargando ? '—' : alumnos.length}</strong>
-            <span>Total alumnos</span>
-          </div>
-        </div>
+            <div className="perfil-resumen">
+              <div>
+                <strong>{cargando ? '—' : grupos.length}</strong>
+                <span>{grupos.length === 1 ? 'Clase asignada' : 'Clases asignadas'}</span>
+              </div>
+              <div>
+                <strong>{cargando ? '—' : alumnos.length}</strong>
+                <span>Total alumnos</span>
+              </div>
+            </div>
 
-        <div className="mt-4 flex flex-wrap gap-2.5">
-          <a href="/calendario" className="perfil-hero__accion !mt-0 !min-h-11">
-            <IconoPerfil nombre="calendario" />
-            <span>Asistencia de hoy</span>
-            <IconoPerfil nombre="flecha" />
-          </a>
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              <a href="/calendario" className="perfil-hero__accion !mt-0 !min-h-11">
+                <IconoPerfil nombre="calendario" />
+                <span>Asistencia de hoy</span>
+                <IconoPerfil nombre="flecha" />
+              </a>
 
-          {alumnosConSolicitudes.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setMostrarSolicitudes(!mostrarSolicitudes)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-amber-300 bg-amber-500/20 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/30 transition-colors"
-            >
-              <IconoPerfil nombre="postulaciones" size={18} />
-              <span>
-                {alumnosConSolicitudes.length}{' '}
-                {alumnosConSolicitudes.length === 1 ? 'solicitud pendiente' : 'solicitudes'}
-              </span>
-            </button>
+              {alumnosConSolicitudes.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setMostrarSolicitudes(!mostrarSolicitudes)}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-amber-300 bg-amber-500/20 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/30 transition-colors"
+                >
+                  <IconoPerfil nombre="postulaciones" size={18} />
+                  <span>
+                    {alumnosConSolicitudes.length}{' '}
+                    {alumnosConSolicitudes.length === 1 ? 'solicitud pendiente' : 'solicitudes'}
+                  </span>
+                </button>
+              )}
+            </div>
+          </header>
+
+          {/* Sección desplegable de solicitudes pendientes (si existen y se activan) */}
+          {mostrarSolicitudes && alumnosConSolicitudes.length > 0 && (
+            <section className="solicitudes-profesor space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-sm text-gray-900 flex items-center gap-2">
+                  <IconoPerfil nombre="postulaciones" size={17} /> Solicitudes pendientes
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setMostrarSolicitudes(false)}
+                  className="solicitudes-profesor__cerrar text-xs font-semibold text-gray-500 hover:text-gray-800"
+                >
+                  Cerrar
+                </button>
+              </div>
+
+              <div className="space-y-3 pt-1">
+                {alumnosConSolicitudes.map((alumno) => (
+                  <FichaAlumnoProfesor
+                    key={alumno.id}
+                    alumno={alumno}
+                    seleccion={seleccionSolicitud}
+                    setSeleccion={setSeleccionSolicitud}
+                    ocupado={ocupado}
+                    guardar={guardarAlumno}
+                    soloSolicitudes
+                  />
+                ))}
+              </div>
+            </section>
           )}
         </div>
-      </header>
 
-      {/* Sección desplegable de solicitudes pendientes (si existen y se activan) */}
-      {mostrarSolicitudes && alumnosConSolicitudes.length > 0 && (
-        <section className="solicitudes-profesor space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
+        {/* Lista / Grid de Tarjetas de clases asignadas */}
+        <section className="profesor-cursos space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-sm text-gray-900 flex items-center gap-2">
-              <IconoPerfil nombre="postulaciones" size={17} /> Solicitudes pendientes
-            </h3>
+            <h3 className="text-base font-bold text-gray-900">Clases a tu cargo</h3>
             <button
               type="button"
-              onClick={() => setMostrarSolicitudes(false)}
-              className="solicitudes-profesor__cerrar text-xs font-semibold text-gray-500 hover:text-gray-800"
+              onClick={cargar}
+              disabled={cargando || ocupado}
+              className="text-xs font-semibold text-dojo-700 hover:underline disabled:opacity-50"
             >
-              Cerrar
+              {cargando ? 'Actualizando…' : 'Actualizar'}
             </button>
           </div>
 
-          <div className="space-y-3 pt-1">
-            {alumnosConSolicitudes.map((alumno) => (
-              <FichaAlumnoProfesor
-                key={alumno.id}
-                alumno={alumno}
-                seleccion={seleccionSolicitud}
-                setSeleccion={setSeleccionSolicitud}
-                ocupado={ocupado}
-                guardar={guardarAlumno}
-                soloSolicitudes
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Lista / Grid de Tarjetas de clases asignadas */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-gray-900">Clases a tu cargo</h3>
-          <button
-            type="button"
-            onClick={cargar}
-            disabled={cargando || ocupado}
-            className="text-xs font-semibold text-dojo-700 hover:underline disabled:opacity-50"
-          >
-            {cargando ? 'Actualizando…' : 'Actualizar'}
-          </button>
-        </div>
-
-        {cargando ? (
-          <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-600">
-            Cargando tus clases asignadas…
-          </div>
-        ) : clasesDelProfesor.length === 0 && errorCarga ? null : clasesDelProfesor.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center space-y-2">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400">
-              <IconoPerfil nombre="clase" size={24} />
+          {cargando ? (
+            <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-600">
+              Cargando tus clases asignadas…
             </div>
-            <h4 className="text-base font-bold text-gray-900">Aún no tienes clases asignadas</h4>
-            <p className="text-sm text-gray-500 max-w-md mx-auto">
-              El administrador del dojo te asignará a tus clases, sedes y horarios oficiales.
-            </p>
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {grupos.map((grupo) => (
-              <article
-                key={grupo.id}
-                className="curso-tarjeta profesor-curso perfil-tarjeta space-y-4 rounded-2xl border border-gray-200 bg-white p-5"
-              >
-                <PortadaClase nombre={grupo.nombre} turnos={grupo.turnos.length} nivel={3} />
-                {grupo.turnos.map((clase) => {
-                  const cantidadAlumnos = clase.alumnosIds?.size ?? 0;
-                  const solicitudesClase = alumnos.filter(
-                    (a) =>
-                      String(a.claseId) === String(clase.id) &&
-                      a.seguimiento.solicitudes.some((r) => r.estado === 'pendiente'),
-                  ).length;
-                  return (
-                    <div key={clase.id} className="perfil-clase-turno">
-                      <h4 className="font-bold">{etiquetaTurno(clase)}</h4>
-                      <p className="mt-1 text-sm text-gray-600">
-                        {clase.frecuencia?.join(', ')} · {clase.horaInicio}–{clase.horaFin}
-                      </p>
-                      <p className="mt-1 text-sm text-gray-600">
-                        {clase.sede || 'Sede por asignar'}
-                      </p>
-                      <p className="mt-2 text-sm">
-                        {cantidadAlumnos} {cantidadAlumnos === 1 ? 'alumno' : 'alumnos'}
-                        {solicitudesClase > 0 && (
-                          <span className="ml-2 font-semibold text-dojo-700">
-                            {solicitudesClase} por revisar
-                          </span>
-                        )}
-                      </p>
-                      <div className="perfil-clase-turno__acciones">
-                        <button
-                          type="button"
-                          onClick={() => seleccionarClase(clase.id)}
-                          className="min-h-11 rounded-xl bg-dojo-600 px-3 py-2 font-semibold text-white"
-                        >
-                          Ver alumnos
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => seleccionarClase(clase.id, 'asistencia')}
-                          className="min-h-11 rounded-xl border border-gray-300 px-3 py-2 font-semibold"
-                        >
-                          Asistencia
-                        </button>
+          ) : clasesDelProfesor.length === 0 && errorCarga ? null : clasesDelProfesor.length ===
+            0 ? (
+            <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center space-y-2">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+                <IconoPerfil nombre="clase" size={24} />
+              </div>
+              <h4 className="text-base font-bold text-gray-900">Aún no tienes clases asignadas</h4>
+              <p className="text-sm text-gray-500 max-w-md mx-auto">
+                El administrador del dojo te asignará a tus clases, sedes y horarios oficiales.
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {grupos.map((grupo) => (
+                <article
+                  key={grupo.id}
+                  className="curso-tarjeta profesor-curso perfil-tarjeta space-y-4 rounded-2xl border border-gray-200 bg-white p-5"
+                >
+                  <PortadaClase nombre={grupo.nombre} turnos={grupo.turnos.length} nivel={3} />
+                  {grupo.turnos.map((clase) => {
+                    const cantidadAlumnos = clase.alumnosIds?.size ?? 0;
+                    const solicitudesClase = alumnos.filter(
+                      (a) =>
+                        String(a.claseId) === String(clase.id) &&
+                        a.seguimiento.solicitudes.some((r) => r.estado === 'pendiente'),
+                    ).length;
+                    return (
+                      <div key={clase.id} className="perfil-clase-turno">
+                        <h4 className="font-bold">{etiquetaTurno(clase)}</h4>
+                        <p className="mt-1 text-sm text-gray-600">
+                          {clase.frecuencia?.join(', ')} · {clase.horaInicio}–{clase.horaFin}
+                        </p>
+                        <p className="mt-1 text-sm text-gray-600">
+                          {clase.sede || 'Sede por asignar'}
+                        </p>
+                        <p className="mt-2 text-sm">
+                          {cantidadAlumnos} {cantidadAlumnos === 1 ? 'alumno' : 'alumnos'}
+                          {solicitudesClase > 0 && (
+                            <span className="ml-2 font-semibold text-dojo-700">
+                              {solicitudesClase} por revisar
+                            </span>
+                          )}
+                        </p>
+                        <div className="perfil-clase-turno__acciones">
+                          <button
+                            type="button"
+                            onClick={() => seleccionarClase(clase.id)}
+                            className="min-h-11 rounded-xl bg-dojo-600 px-3 py-2 font-semibold text-white"
+                          >
+                            Ver alumnos
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => seleccionarClase(clase.id, 'asistencia')}
+                            className="min-h-11 rounded-xl border border-gray-300 px-3 py-2 font-semibold"
+                          >
+                            Asistencia
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
+                    );
+                  })}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </main>
   );
 }

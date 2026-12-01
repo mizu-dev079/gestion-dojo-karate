@@ -1,12 +1,6 @@
 import { useSesion } from '../hooks/useSesion.js';
+import { seccionesAdministracion as enlaces } from '../lib/secciones.js';
 import IconoPerfil from './perfiles/IconoPerfil.jsx';
-
-const enlaces = [
-  { id: 'inicio', href: '/clases', nombre: 'Clases', icono: 'clase' },
-  { id: 'postulaciones', href: '/postulaciones', nombre: 'Postulaciones', icono: 'postulaciones' },
-  { id: 'calendario', href: '/calendario', nombre: 'Asistencia', icono: 'calendario' },
-  { id: 'alumnos', href: '/alumnos', nombre: 'Alumnos', icono: 'alumnos' },
-];
 
 export default function CabeceraAdministracion({ active }) {
   const sesion = useSesion();

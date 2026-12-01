@@ -1,0 +1,226 @@
+/* El marco de escritorio se activa sin modificar la composición móvil. */
+.escritorio-lateral {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .clases-turnos > *,
+  .profesor-distribucion > *,
+  .postulaciones-distribucion > *,
+  .asistencia-distribucion > *,
+  .perfil-cuenta > * {
+    min-width: 0;
+    margin-block: 0;
+  }
+  .admin-body .admin-shell {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  .admin-shell > .escritorio-lateral {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    grid-column: 1;
+    grid-row: 1 / 3;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-right: 1px solid var(--border);
+    background: white;
+  }
+  .escritorio-menu {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding: 2rem 1.25rem 1.25rem;
+  }
+  .escritorio-menu__marca {
+    display: block;
+    padding-inline: 0.25rem;
+  }
+  .escritorio-menu__marca .dojo-brand {
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .escritorio-menu__marca .dojo-brand__logo {
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+  }
+  .escritorio-menu__marca .dojo-brand__name {
+    font-size: 0.85rem;
+    line-height: 1.45;
+    white-space: normal;
+  }
+  .escritorio-menu__perfil {
+    margin: 1.75rem 0 0.8rem;
+    padding-inline: 0.75rem;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .escritorio-menu__enlaces {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .escritorio-menu__enlaces a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.875rem;
+    padding: 0.7rem 0.8rem;
+    border-radius: 0.75rem;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .escritorio-menu__enlaces svg {
+    flex-shrink: 0;
+  }
+  .escritorio-menu__enlaces a:hover {
+    background: #f5f5f6;
+    color: var(--text-primary);
+  }
+  .escritorio-menu__enlaces a[aria-current="page"] {
+    background: #fff1f0;
+    color: #a61b1b;
+  }
+  .escritorio-menu__pie {
+    margin-top: auto;
+    padding-top: 2rem;
+  }
+  .admin-shell > .app-header {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .admin-shell .app-header__row {
+    min-height: 5.5rem;
+    padding: 1.25rem clamp(1.5rem, 3vw, 3rem);
+  }
+  .admin-shell .app-header__title .dojo-brand,
+  .admin-shell .app-header .app-account,
+  .admin-content .admin-cabecera {
+    display: none;
+  }
+  .admin-shell .app-header__title h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    letter-spacing: -0.025em;
+  }
+  .admin-shell > .admin-content {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    padding: 1.75rem clamp(1.5rem, 3vw, 3rem) 3rem;
+  }
+  html[data-perfil] .admin-content :is(main, .cuenta-page) {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 0;
+    padding-top: 0;
+  }
+  .admin-content .perfil-page {
+    max-width: none;
+  }
+  .clases-catalogo {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .clases-turnos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.5rem;
+  }
+  .clases-turnos > :is(button, h2) {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .turno-editor fieldset {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+  }
+  .turno-editor fieldset > * {
+    min-width: 0;
+    margin-top: 0;
+  }
+  .turno-editor fieldset > :nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .profesor-distribucion {
+    display: grid;
+    grid-template-columns: minmax(17rem, 0.8fr) minmax(0, 1.6fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+  .profesor-cursos > .grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .profesor-cursos .profesor-curso {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1rem;
+  }
+  .profesor-cursos .curso-portada {
+    grid-column: 1 / -1;
+  }
+  .profesor-cursos .perfil-clase-turno {
+    margin-top: 0;
+  }
+  .postulaciones-distribucion,
+  .asistencia-distribucion {
+    display: grid;
+    grid-template-columns: minmax(17rem, 20rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+  .postulaciones-filtros,
+  .asistencia-fecha {
+    position: sticky;
+    top: 7rem;
+    max-height: calc(100dvh - 8.5rem);
+    overflow-y: auto;
+  }
+  .postulaciones-resultados > .postulaciones-volver {
+    display: none;
+  }
+  .jornada-sesiones {
+    min-width: 0;
+  }
+  .admin-content .cuenta-page {
+    padding-bottom: 0;
+  }
+  .perfil-cuenta {
+    display: grid;
+    grid-template-columns: minmax(15rem, 0.75fr) minmax(0, 1.25fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+  .perfil-cuenta > header {
+    grid-column: 1 / -1;
+  }
+  .perfil-cuenta > nav {
+    grid-column: 1;
+  }
+  .perfil-cuenta > section {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .admin-cuenta-opciones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cuenta-page .cuenta-salida {
+    max-width: 26rem;
+  }
+}

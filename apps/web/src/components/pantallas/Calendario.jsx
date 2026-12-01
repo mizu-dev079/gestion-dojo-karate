@@ -95,148 +95,152 @@ function CalendarioAlumno() {
     >
       <Mensaje aviso={aviso} />
 
-      <section
-        id="asistencia-diaria"
-        className="perfil-tarjeta perfil-selector-diario space-y-4 rounded-2xl border border-gray-200 bg-white p-5"
-      >
-        <h2 className="perfil-titulo">
-          <span className="perfil-icono">
-            <IconoPerfil nombre="calendario" />
-          </span>
-          Fecha de asistencia
-        </h2>
-
-        <SelectorDiasAsistencia
-          fecha={fecha}
-          maximo={limite}
-          cambiar={elegirFecha}
-          disabled={cargando || ocupado}
-        />
-
-        <button
-          type="button"
-          disabled={cargando || ocupado}
-          onClick={cargar}
-          className="min-h-11 font-semibold text-dojo-700"
+      <div className="asistencia-distribucion space-y-5">
+        <section
+          id="asistencia-diaria"
+          className="asistencia-fecha perfil-tarjeta perfil-selector-diario space-y-4 rounded-2xl border border-gray-200 bg-white p-5"
         >
-          Actualizar asistencia
-        </button>
-      </section>
+          <h2 className="perfil-titulo">
+            <span className="perfil-icono">
+              <IconoPerfil nombre="calendario" />
+            </span>
+            Fecha de asistencia
+          </h2>
 
-      {cargando ? (
-        <p role="status">Cargando asistencia…</p>
-      ) : error ? (
-        <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">
-          {error}
-        </p>
-      ) : !alumnos.length ? (
-        <p>No tienes inscripciones para consultar.</p>
-      ) : (
-        alumnos.map((alumno) => {
-          const seguimiento = alumno.seguimiento;
-          const asistencia = seguimiento.asistencias.find((item) => item.fecha === fecha);
-          const pausa = seguimiento.congelamientos.some(
-            (congelamiento) =>
-              congelamiento.desde <= fecha &&
-              (!congelamiento.hasta || fecha < congelamiento.hasta) &&
-              (!congelamiento.reactivado || fecha < congelamiento.reactivado),
-          );
+          <SelectorDiasAsistencia
+            fecha={fecha}
+            maximo={limite}
+            cambiar={elegirFecha}
+            disabled={cargando || ocupado}
+          />
 
-          const cancelada = sesiones.some(
-            (s) => s.alumnoId === alumno.id && s.fecha === fecha && s.estado === 'cancelada',
-          );
-          const recuperada = seguimiento.recuperaciones.some(
-            (r) => r.fecha === fecha && !r.revocada,
-          );
-          const puedeAvisar =
-            proximoEntrenamiento(alumno, fecha, '00:00', sesiones).fecha === fecha;
-          const etiqueta = cancelada
-            ? 'Cancelada por el dojo'
-            : asistencia
-              ? {
-                  presente: 'Presente',
-                  falta: 'Faltó',
-                  avisada: 'Ausencia avisada',
-                }[asistencia.estado]
-              : pausa
-                ? 'Plan congelado'
-                : !seguimiento.plan
-                  ? 'Sin plan activo'
-                  : !sesiones.some((s) => s.alumnoId === alumno.id && s.fecha === fecha)
-                    ? 'Sin clase programada'
-                    : 'Sin asistencia registrada';
+          <button
+            type="button"
+            disabled={cargando || ocupado}
+            onClick={cargar}
+            className="min-h-11 font-semibold text-dojo-700"
+          >
+            Actualizar asistencia
+          </button>
+        </section>
 
-          return (
-            <section
-              key={alumno.id}
-              className="perfil-tarjeta space-y-3 rounded-2xl border border-gray-200 bg-white p-5"
-            >
-              <div className="perfil-asistencia-nombre">
-                <span className="perfil-avatar" aria-hidden="true">
-                  {alumno.nombre
-                    .trim()
-                    .split(/\s+/)
-                    .slice(0, 2)
-                    .map((n) => n[0])
-                    .join('')}
-                </span>
-                <h3 className="font-bold">{alumno.nombre}</h3>
-              </div>
+        <div className="asistencia-registros space-y-5">
+          {cargando ? (
+            <p role="status">Cargando asistencia…</p>
+          ) : error ? (
+            <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">
+              {error}
+            </p>
+          ) : !alumnos.length ? (
+            <p>No tienes inscripciones para consultar.</p>
+          ) : (
+            alumnos.map((alumno) => {
+              const seguimiento = alumno.seguimiento;
+              const asistencia = seguimiento.asistencias.find((item) => item.fecha === fecha);
+              const pausa = seguimiento.congelamientos.some(
+                (congelamiento) =>
+                  congelamiento.desde <= fecha &&
+                  (!congelamiento.hasta || fecha < congelamiento.hasta) &&
+                  (!congelamiento.reactivado || fecha < congelamiento.reactivado),
+              );
 
-              <p className="text-sm text-gray-600">
-                {alumno.clase?.turno ?? alumno.clase?.nivel ?? 'Clase asignada'}
-              </p>
+              const cancelada = sesiones.some(
+                (s) => s.alumnoId === alumno.id && s.fecha === fecha && s.estado === 'cancelada',
+              );
+              const recuperada = seguimiento.recuperaciones.some(
+                (r) => r.fecha === fecha && !r.revocada,
+              );
+              const puedeAvisar =
+                proximoEntrenamiento(alumno, fecha, '00:00', sesiones).fecha === fecha;
+              const etiqueta = cancelada
+                ? 'Cancelada por el dojo'
+                : asistencia
+                  ? {
+                      presente: 'Presente',
+                      falta: 'Faltó',
+                      avisada: 'Ausencia avisada',
+                    }[asistencia.estado]
+                  : pausa
+                    ? 'Plan congelado'
+                    : !seguimiento.plan
+                      ? 'Sin plan activo'
+                      : !sesiones.some((s) => s.alumnoId === alumno.id && s.fecha === fecha)
+                        ? 'Sin clase programada'
+                        : 'Sin asistencia registrada';
 
-              <p
-                className="perfil-estado"
-                data-estado={
-                  cancelada
-                    ? 'cancelada'
-                    : pausa
-                      ? 'congelado'
-                      : (asistencia?.estado ?? 'pendiente')
-                }
-              >
-                <IconoPerfil
-                  nombre={
-                    cancelada
-                      ? 'pausa'
-                      : asistencia?.estado === 'presente'
-                        ? 'presente'
-                        : 'calendario'
-                  }
-                  size={18}
-                />
-                {etiqueta}
-              </p>
+              return (
+                <section
+                  key={alumno.id}
+                  className="perfil-tarjeta space-y-3 rounded-2xl border border-gray-200 bg-white p-5"
+                >
+                  <div className="perfil-asistencia-nombre">
+                    <span className="perfil-avatar" aria-hidden="true">
+                      {alumno.nombre
+                        .trim()
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map((n) => n[0])
+                        .join('')}
+                    </span>
+                    <h3 className="font-bold">{alumno.nombre}</h3>
+                  </div>
 
-              {recuperada && (
-                <p className="perfil-estado">
-                  <IconoPerfil nombre="historial" size={18} />
-                  Recuperación autorizada
-                </p>
-              )}
+                  <p className="text-sm text-gray-600">
+                    {alumno.clase?.turno ?? alumno.clase?.nivel ?? 'Clase asignada'}
+                  </p>
 
-              {fecha >= hoy() &&
-                seguimiento.plan &&
-                !pausa &&
-                !cancelada &&
-                !recuperada &&
-                (puedeAvisar || asistencia?.estado === 'avisada') &&
-                (!asistencia || asistencia.estado === 'avisada') && (
-                  <button
-                    type="button"
-                    disabled={ocupado || cargando}
-                    onClick={() => avisar(alumno, asistencia?.estado === 'avisada')}
-                    className="perfil-accion-asistencia min-h-12 rounded-xl border border-dojo-600 bg-dojo-600 px-4 py-3 font-semibold text-white disabled:opacity-50"
+                  <p
+                    className="perfil-estado"
+                    data-estado={
+                      cancelada
+                        ? 'cancelada'
+                        : pausa
+                          ? 'congelado'
+                          : (asistencia?.estado ?? 'pendiente')
+                    }
                   >
-                    {asistencia?.estado === 'avisada' ? 'Retirar aviso' : 'Avisar ausencia'}
-                  </button>
-                )}
-            </section>
-          );
-        })
-      )}
+                    <IconoPerfil
+                      nombre={
+                        cancelada
+                          ? 'pausa'
+                          : asistencia?.estado === 'presente'
+                            ? 'presente'
+                            : 'calendario'
+                      }
+                      size={18}
+                    />
+                    {etiqueta}
+                  </p>
+
+                  {recuperada && (
+                    <p className="perfil-estado">
+                      <IconoPerfil nombre="historial" size={18} />
+                      Recuperación autorizada
+                    </p>
+                  )}
+
+                  {fecha >= hoy() &&
+                    seguimiento.plan &&
+                    !pausa &&
+                    !cancelada &&
+                    !recuperada &&
+                    (puedeAvisar || asistencia?.estado === 'avisada') &&
+                    (!asistencia || asistencia.estado === 'avisada') && (
+                      <button
+                        type="button"
+                        disabled={ocupado || cargando}
+                        onClick={() => avisar(alumno, asistencia?.estado === 'avisada')}
+                        className="perfil-accion-asistencia min-h-12 rounded-xl border border-dojo-600 bg-dojo-600 px-4 py-3 font-semibold text-white disabled:opacity-50"
+                      >
+                        {asistencia?.estado === 'avisada' ? 'Retirar aviso' : 'Avisar ausencia'}
+                      </button>
+                    )}
+                </section>
+              );
+            })
+          )}
+        </div>
+      </div>
     </main>
   );
 }

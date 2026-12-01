@@ -2,6 +2,7 @@
 import MarcaDojo from '../components/MarcaDojo.jsx';
 import CabeceraAdministracion from '../components/CabeceraAdministracion.jsx';
 import ProtegerPagina from '../components/ProtegerPagina.astro';
+import NavegacionEscritorio from '../components/NavegacionEscritorio.jsx';
 import '../styles/global.css';
 interface Props { title: string; active: string; backHref?: string; backLabel?: string; mostrarNavegacion?: boolean; }
 const { title, active, backHref, backLabel = 'Volver a clases', mostrarNavegacion = true } = Astro.props;
@@ -20,6 +21,9 @@ const { title, active, backHref, backLabel = 'Volver a clases', mostrarNavegacio
   <body class="admin-body">
     <a class="app-skip-link" href="#contenido">Ir al contenido</a>
     <div class="admin-shell">
+      <aside class="escritorio-lateral" aria-label="Menú de escritorio">
+        <NavegacionEscritorio client:load />
+      </aside>
       <header class="app-header">
         <div class="app-header__row">
           {backHref && <a href={backHref} class="app-back" aria-label={backLabel} title={backLabel}>

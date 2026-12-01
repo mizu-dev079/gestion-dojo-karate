@@ -209,7 +209,7 @@ export default function Clases() {
       <main className="space-y-4 px-4 pb-10 pt-4" aria-busy={ocupado}>
         <Mensaje aviso={aviso} />
         {editandoId !== null && (
-          <section className="relative z-10 rounded-2xl border-2 border-dojo-100 bg-white p-4 shadow-sm">
+          <section className="turno-editor relative z-10 rounded-2xl border-2 border-dojo-100 bg-white p-4 shadow-sm">
             <div className="mb-4">
               <p className="text-sm font-semibold text-dojo-500">EDITANDO TURNO</p>
 
@@ -392,7 +392,13 @@ export default function Clases() {
             </p>
           </section>
         ) : (
-          <div className={grupoActual ? 'space-y-3' : 'grid gap-4 sm:grid-cols-2 xl:grid-cols-3'}>
+          <div
+            className={
+              grupoActual
+                ? 'clases-turnos space-y-3'
+                : 'clases-catalogo grid gap-4 sm:grid-cols-2 xl:grid-cols-3'
+            }
+          >
             {grupoActual ? (
               <>
                 <button
