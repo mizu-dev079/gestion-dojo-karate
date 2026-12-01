@@ -237,7 +237,14 @@
   html[data-perfil]
     .admin-shell
     .admin-content
-    button:where(:not(.persona-fila, .selector-dias__dia, .perfil-cuenta nav button)),
+    button:where(
+      :not(
+        .persona-fila,
+        .selector-dias__dia,
+        .campo-contrasena__alternar,
+        .perfil-cuenta nav button
+      )
+    ),
   html[data-perfil]
     .admin-shell
     .admin-content

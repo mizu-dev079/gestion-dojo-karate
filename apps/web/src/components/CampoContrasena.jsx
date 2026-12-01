@@ -1,17 +1,18 @@
 import { useId, useState } from 'react';
+import IconoPerfil from './perfiles/IconoPerfil.jsx';
 
 export default function CampoContrasena({ id: idProp, className = '', disabled, ...props }) {
   const idAutomatico = useId();
   const id = idProp ?? idAutomatico;
   const [visible, setVisible] = useState(false);
   return (
-    <div className="relative">
+    <div className="campo-contrasena relative">
       <input
         {...props}
         id={id}
         type={visible ? 'text' : 'password'}
         disabled={disabled}
-        className={`${className} pr-24`}
+        className={`${className} campo-contrasena__entrada`}
       />
       <button
         type="button"
@@ -21,9 +22,10 @@ export default function CampoContrasena({ id: idProp, className = '', disabled, 
         aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => setVisible((actual) => !actual)}
-        className="absolute inset-y-0 right-1 my-auto h-9 rounded-lg px-2 text-xs font-semibold text-dojo-700 hover:bg-dojo-50 focus-visible:outline-2 focus-visible:outline-dojo-600 disabled:opacity-50"
+        title={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+        className="campo-contrasena__alternar text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dojo-600 disabled:opacity-50"
       >
-        {visible ? 'Ocultar' : 'Mostrar'}
+        <IconoPerfil nombre={visible ? 'ojoOculto' : 'ojo'} size={20} />
       </button>
     </div>
   );
