@@ -111,6 +111,39 @@ describe('Postulación pública (HTTP, repositorios simulados)', () => {
     expect(guardar).toHaveBeenCalledTimes(1);
     await request(app.getHttpServer()).get('/clases/postulaciones').expect(401);
   });
+  it('consulta por número sin sesión, oculta al menor y muestra únicamente el nombre del apoderado', async () => {
+    const creada = await request(app.getHttpServer())
+      .post('/clases/postulaciones')
+      .send({
+        ...datos,
+        nombre: 'Niño Ejemplo',
+        fechaNacimiento: '2020-01-01',
+        nombreCompletoApoderado: 'Andrea Torres',
+        correoApoderado: 'andrea@example.com',
+        telefonoApoderado: '999888777',
+      })
+      .expect(201);
+    const consulta = await request(app.getHttpServer())
+      .get('/clases/postulaciones/seguimiento')
+      .query({ solicitud: `SOL-${creada.body.id}` })
+      .expect(200);
+    expect(consulta.headers['cache-control']).toBe('no-store');
+    expect(consulta.body.postulante).toEqual({
+      nombre: 'N*** E***',
+      menorDeEdad: true,
+      apoderado: 'Andrea Torres',
+    });
+    expect(Object.keys(consulta.body).sort()).toEqual([
+      'clase',
+      'estado',
+      'fechaPostulacion',
+      'id',
+      'postulante',
+    ]);
+    for (const privado of ['Niño Ejemplo', 'andrea@example.com', '999888777', '2020-01-01'])
+      expect(JSON.stringify(consulta.body)).not.toContain(privado);
+    await request(app.getHttpServer()).get('/clases/postulaciones').expect(401);
+  });
   it('rechaza consultas por número de solicitud o clave alterada antes de leer el repositorio', async () => {
     const creada = await request(app.getHttpServer()).post('/clases/postulaciones').send(datos);
     obtenerTodas.mockClear();
@@ -121,13 +154,11 @@ describe('Postulación pública (HTTP, repositorios simulados)', () => {
     }
     expect(obtenerTodas).not.toHaveBeenCalled();
   });
-  it('limita las consultas sin consumir el límite de envío de nuevas postulaciones', async () => {
-    for (let i = 0; i < 30; i++)
-      await request(app.getHttpServer()).get('/clases/postulaciones/seguimiento').expect(404);
-    const limitada = await request(app.getHttpServer())
-      .get('/clases/postulaciones/seguimiento')
-      .expect(429);
-    expect(Number(limitada.headers['retry-after'])).toBeGreaterThan(0);
+  it('permite consultar sin límite de intentos y conserva el límite de envío', async () => {
+    for (let i = 0; i < 35; i++)
+      await request(app.getHttpServer())
+        .get('/clases/postulaciones/seguimiento?solicitud=SOL-1')
+        .expect(404);
     await request(app.getHttpServer()).post('/clases/postulaciones').send(datos).expect(201);
   });
   it('mantiene cerrada una clase finalizada', async () => {

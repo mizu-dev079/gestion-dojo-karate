@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { API_URL, leerRespuesta } from '../../lib/api.js';
 import { etiquetaTurno } from '../../lib/clases.js';
-import CopiarEnlace from '../CopiarEnlace.jsx';
 import ImagenClase from '../ImagenClase.jsx';
 import MarcaDojo from '../MarcaDojo.jsx';
 import IconoPerfil from '../perfiles/IconoPerfil.jsx';
@@ -44,16 +43,20 @@ function fechaEnvio(fecha) {
 
 export default function MiPostulacion() {
   const [clave, setClave] = useState(null);
-  const [enlace, setEnlace] = useState('');
+  const [solicitud, setSolicitud] = useState('');
+  const [numero, setNumero] = useState('');
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState('');
-  const [cargando, setCargando] = useState(true);
+  const [cargando, setCargando] = useState(false);
   const [consulta, setConsulta] = useState(0);
 
   useEffect(() => {
     const leerEnlace = () => {
-      setClave(new URLSearchParams(window.location.hash.slice(1)).get('clave') ?? '');
-      setEnlace(window.location.href);
+      const parametros = new URLSearchParams(window.location.hash.slice(1));
+      setClave(parametros.get('clave') ?? '');
+      setSolicitud(parametros.get('solicitud') ?? '');
+      setNumero(parametros.get('solicitud') ?? '');
+      setError('');
       setDatos(null);
     };
     leerEnlace();
@@ -63,18 +66,20 @@ export default function MiPostulacion() {
 
   useEffect(() => {
     if (clave === null) return;
-    if (!clave) {
-      setError('Abre el enlace personal que recibiste al enviar tu postulación.');
+    if (!clave && !solicitud) {
+      setError('');
       setCargando(false);
       return;
     }
     const controller = new AbortController();
     async function cargar() {
       setCargando(true);
+      setDatos(null);
       setError('');
       try {
-        const respuesta = await fetch(`${API_URL}/clases/postulaciones/seguimiento`, {
-          headers: { 'X-Seguimiento': clave },
+        const ruta = `${API_URL}/clases/postulaciones/seguimiento${solicitud ? `?solicitud=${encodeURIComponent(solicitud)}` : ''}`;
+        const respuesta = await fetch(ruta, {
+          headers: clave && !solicitud ? { 'X-Seguimiento': clave } : {},
           cache: consulta > 0 ? 'reload' : 'no-store',
           signal: controller.signal,
           referrerPolicy: 'no-referrer',
@@ -96,7 +101,7 @@ export default function MiPostulacion() {
     }
     cargar();
     return () => controller.abort();
-  }, [clave, consulta]);
+  }, [clave, solicitud, consulta]);
 
   const estado = datos && estados[datos.estado];
   const clase = datos?.clase;
@@ -109,11 +114,52 @@ export default function MiPostulacion() {
         <MarcaDojo />
         <h1 className="mt-5 text-2xl font-bold tracking-tight text-gray-900">Mi postulación</h1>
       </header>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          const valor = numero.trim();
+          if (!valor) return;
+          const hash = new URLSearchParams({ solicitud: valor }).toString();
+          if (window.location.hash.slice(1) === hash) setConsulta((valor) => valor + 1);
+          else window.location.hash = hash;
+        }}
+        className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5"
+        aria-busy={cargando}
+      >
+        <label htmlFor="numero-solicitud" className="block text-sm font-semibold text-gray-800">
+          Número de solicitud
+        </label>
+        <p id="ayuda-solicitud" className="text-sm text-gray-600">
+          Ingresa el número que recibiste al enviar tu postulación.
+        </p>
+        <input
+          id="numero-solicitud"
+          name="solicitud"
+          type="text"
+          required
+          maxLength={40}
+          autoComplete="off"
+          spellCheck={false}
+          aria-describedby="ayuda-solicitud"
+          value={numero}
+          onChange={(event) => setNumero(event.target.value)}
+          placeholder="Ej. SOL-1796138963756"
+          className="min-h-12 w-full rounded-xl border border-gray-300 bg-white px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+        />
+        <button
+          type="submit"
+          disabled={cargando}
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-dojo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-dojo-700 disabled:opacity-50"
+        >
+          <IconoPerfil nombre="buscar" size={18} />
+          {cargando ? 'Consultando…' : 'Consultar postulación'}
+        </button>
+      </form>
       {cargando && !datos && <p role="status">Consultando tu postulación…</p>}
       {error && (
         <div role="alert" className="rounded-2xl border border-gray-200 bg-white p-5 text-sm">
           <p>{error}</p>
-          {clave && (
+          {(clave || solicitud) && (
             <button
               type="button"
               disabled={cargando}
@@ -133,6 +179,29 @@ export default function MiPostulacion() {
             </p>
             <p className="text-xs text-gray-500">Enviada el {fechaEnvio(datos.fechaPostulacion)}</p>
           </div>
+          {datos.postulante && (
+            <div className="space-y-3 text-sm">
+              <div>
+                <p className="text-xs text-gray-500">Postulante</p>
+                <p className="mt-1 break-words font-semibold text-gray-900">
+                  {datos.postulante.nombre}
+                </p>
+                {datos.postulante.menorDeEdad && (
+                  <p className="mt-1 text-xs text-gray-500">
+                    Nombre protegido por ser menor de edad.
+                  </p>
+                )}
+              </div>
+              {datos.postulante.apoderado && (
+                <div>
+                  <p className="text-xs text-gray-500">Apoderado a cargo</p>
+                  <p className="mt-1 break-words font-semibold text-gray-900">
+                    {datos.postulante.apoderado}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
           <div role="status" aria-live="polite">
             <span className="mb-3 inline-flex rounded-xl bg-gray-100 p-3 text-gray-700">
               <IconoPerfil nombre={estado.icono} size={24} />
@@ -175,14 +244,6 @@ export default function MiPostulacion() {
             <IconoPerfil nombre="actualizar" size={18} />
             {cargando ? 'Actualizando…' : 'Actualizar estado'}
           </button>
-        </section>
-      )}
-      {datos && (
-        <section className="rounded-2xl bg-white p-5">
-          <CopiarEnlace enlace={enlace} etiqueta="Tu enlace de seguimiento" />
-          <p className="mt-2 text-xs leading-5 text-gray-500">
-            Guárdalo para volver a consultar. Es personal: no lo compartas.
-          </p>
         </section>
       )}
     </main>

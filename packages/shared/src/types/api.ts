@@ -76,6 +76,11 @@ export interface SeguimientoPostulacionDto {
   id: number;
   estado: 'pendiente' | 'aceptado' | 'rechazado' | 'cerrado';
   fechaPostulacion: string;
+  postulante: {
+    nombre: string;
+    menorDeEdad: boolean;
+    apoderado: string | null;
+  };
   clase: {
     nombre: string;
     turno: string;

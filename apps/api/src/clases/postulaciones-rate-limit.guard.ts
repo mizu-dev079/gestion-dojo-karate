@@ -46,11 +46,3 @@ export class PostulacionesRateLimitGuard implements CanActivate {
     return true;
   }
 }
-
-/** Las consultas no consumen el límite de envío del formulario. */
-@Injectable()
-export class SeguimientoPostulacionRateLimitGuard extends PostulacionesRateLimitGuard {
-  protected readonly ventanaMs = 60 * 1000;
-  protected readonly limite = 30;
-  protected readonly mensaje = 'Has realizado muchas consultas. Intenta de nuevo en un minuto.';
-}

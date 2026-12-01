@@ -8,6 +8,7 @@ import {
   MethodNotAllowedException,
   Param,
   Post,
+  Query,
   Req,
   UseGuards,
   ValidationPipe,
@@ -19,10 +20,7 @@ import { Public } from '../common/decorators/public.decorator.js';
 import { ClasesService } from './clases.service.js';
 import { CrearPostulacionDto } from './dto/crear-postulacion.dto.js';
 import { EditarClaseDto } from './dto/editar-clase.dto.js';
-import {
-  PostulacionesRateLimitGuard,
-  SeguimientoPostulacionRateLimitGuard,
-} from './postulaciones-rate-limit.guard.js';
+import { PostulacionesRateLimitGuard } from './postulaciones-rate-limit.guard.js';
 
 @Controller('clases')
 export class ClasesController {
@@ -52,9 +50,13 @@ export class ClasesController {
   @Public()
   @Get('postulaciones/seguimiento')
   @Header('Cache-Control', 'no-store')
-  @UseGuards(SeguimientoPostulacionRateLimitGuard)
-  obtenerSeguimiento(@Headers('x-seguimiento') clave?: string) {
-    return this.clasesService.obtenerSeguimiento(clave);
+  obtenerSeguimiento(
+    @Headers('x-seguimiento') clave?: string,
+    @Query('solicitud') solicitud?: string,
+  ) {
+    return solicitud !== undefined
+      ? this.clasesService.obtenerSeguimientoPorNumero(solicitud)
+      : this.clasesService.obtenerSeguimiento(clave);
   }
 
   // NUEVA: pública, la usa el formulario del QR.

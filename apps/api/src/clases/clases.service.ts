@@ -1,4 +1,9 @@
-import { ESTADOS_POSTULACION, ocupaCupo, type SeguimientoPostulacionDto } from '@dojo/shared';
+import {
+  ESTADOS_POSTULACION,
+  ocupaCupo,
+  type PostulacionDto,
+  type SeguimientoPostulacionDto,
+} from '@dojo/shared';
 import {
   BadRequestException,
   ConflictException,
@@ -123,7 +128,7 @@ export class ClasesService {
   }
 
   async obtenerSeguimiento(clave?: string): Promise<SeguimientoPostulacionDto> {
-    // Valida la firma antes de consultar Sheets, sin permitir búsquedas por ID público.
+    // Conserva los enlaces personales emitidos anteriormente.
     const referencia = verificarClaveSeguimiento(clave, env.JWT_SECRET);
     const postulaciones = await this.postulacionesRepository.obtenerTodas();
     const postulacion = postulaciones.find(
@@ -133,6 +138,35 @@ export class ClasesService {
         Math.floor(Date.parse(p.fechaPostulacion) / 1000) === referencia.fecha,
     );
     if (!postulacion) throw new NotFoundException('El enlace de seguimiento no es válido.');
+    return this.resumenSeguimiento(postulacion);
+  }
+
+  async obtenerSeguimientoPorNumero(numero?: string): Promise<SeguimientoPostulacionDto> {
+    const limpio = String(numero ?? '')
+      .trim()
+      .replace(/^SOL-\s*/i, '');
+    if (!/^\d{1,16}$/.test(limpio) || !Number.isSafeInteger(Number(limpio)) || Number(limpio) <= 0)
+      throw new BadRequestException('Escribe un número de solicitud válido, por ejemplo SOL-123.');
+    const postulaciones = await this.postulacionesRepository.obtenerTodas();
+    const postulacion = postulaciones.find((p) => p.id === Number(limpio) && p.origen !== 'manual');
+    if (!postulacion) throw new NotFoundException('No encontramos una postulación con ese número.');
+    return this.resumenSeguimiento(postulacion);
+  }
+
+  private resumenSeguimiento(postulacion: PostulacionDto): SeguimientoPostulacionDto {
+    const hoy = this.hoyEnLima();
+    const nacimiento = postulacion.fechaNacimiento ?? '';
+    let edad = Number(hoy.slice(0, 4)) - Number(nacimiento.slice(0, 4));
+    if (hoy.slice(5) < nacimiento.slice(5)) edad -= 1;
+    const menorDeEdad =
+      !/^\d{4}-\d{2}-\d{2}$/.test(nacimiento) || !Number.isFinite(edad) || edad < 18;
+    const nombre = menorDeEdad
+      ? postulacion.nombre
+          .trim()
+          .split(/\s+/u)
+          .map((parte) => `${Array.from(parte)[0]}***`)
+          .join(' ')
+      : postulacion.nombre;
     const estado =
       postulacion.estado === 'pendiente'
         ? 'pendiente'
@@ -141,11 +175,16 @@ export class ClasesService {
           : postulacion.estado === 'rechazado'
             ? 'rechazado'
             : 'cerrado';
-    // Lista explícita: no devuelve nombre, contactos, apoderado ni notas internas.
+    // Solo nombres y estado; nunca contactos, nacimiento, credenciales ni notas internas.
     return {
       id: postulacion.id,
       estado,
       fechaPostulacion: postulacion.fechaPostulacion,
+      postulante: {
+        nombre,
+        menorDeEdad,
+        apoderado: menorDeEdad ? postulacion.nombreCompletoApoderado || null : null,
+      },
       clase: {
         nombre: postulacion.nivel,
         turno: postulacion.turno ?? '',

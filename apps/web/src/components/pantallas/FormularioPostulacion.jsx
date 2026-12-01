@@ -168,9 +168,9 @@ export default function FormularioPostulacion() {
       }
       const resultado = await respuesta.json().catch(() => ({}));
       setSolicitud(resultado.id ? `SOL-${resultado.id}` : null);
-      if (resultado.seguimiento) {
+      if (resultado.id) {
         const enlace = new URL('/mi-postulacion', window.location.origin);
-        enlace.hash = new URLSearchParams({ clave: resultado.seguimiento }).toString();
+        enlace.hash = new URLSearchParams({ solicitud: `SOL-${resultado.id}` }).toString();
         setEnlaceSeguimiento(enlace.toString());
       }
       setEnviado(true);

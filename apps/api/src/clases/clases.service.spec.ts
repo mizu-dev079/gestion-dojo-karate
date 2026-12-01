@@ -82,27 +82,87 @@ describe('Postulaciones y cupos', () => {
     ['aprobado', 'aceptado'],
     ['rechazado', 'rechazado'],
     ['ignorado', 'cerrado'],
-  ])(
-    'el enlace consulta el estado actual %s sin devolver datos personales',
-    async (actual, visible) => {
+  ])('el enlace consulta el estado actual %s con el resumen público', async (actual, visible) => {
+    const respuesta = await service.crearPostulacion(datos);
+    postulaciones[0].estado = actual;
+    const seguimiento = await service.obtenerSeguimiento(respuesta.seguimiento);
+    expect(seguimiento).toEqual({
+      id: respuesta.id,
+      estado: visible,
+      fechaPostulacion: postulaciones[0].fechaPostulacion,
+      postulante: { nombre: datos.nombre, menorDeEdad: false, apoderado: null },
+      clase: {
+        nombre: clase.nivel,
+        turno: '',
+        frecuencia: clase.frecuencia,
+        horaInicio: clase.horaInicio,
+        horaFin: clase.horaFin,
+        sede: clase.sede,
+      },
+    });
+    expect(guardar).toHaveBeenCalledTimes(1);
+    expect(actualizarEstado).not.toHaveBeenCalled();
+  });
+  it.each(['SOL-', 'sol-', ''])(
+    'consulta por número con prefijo %s y devuelve solo el resumen',
+    async (prefijo) => {
       const respuesta = await service.crearPostulacion(datos);
-      postulaciones[0].estado = actual;
-      const seguimiento = await service.obtenerSeguimiento(respuesta.seguimiento);
-      expect(seguimiento).toEqual({
+      const resultado = await service.obtenerSeguimientoPorNumero(` ${prefijo}${respuesta.id} `);
+      expect(resultado).toMatchObject({
         id: respuesta.id,
-        estado: visible,
-        fechaPostulacion: postulaciones[0].fechaPostulacion,
-        clase: {
-          nombre: clase.nivel,
-          turno: '',
-          frecuencia: clase.frecuencia,
-          horaInicio: clase.horaInicio,
-          horaFin: clase.horaFin,
-          sede: clase.sede,
-        },
+        postulante: { nombre: datos.nombre, menorDeEdad: false, apoderado: null },
       });
+      expect(Object.keys(resultado).sort()).toEqual([
+        'clase',
+        'estado',
+        'fechaPostulacion',
+        'id',
+        'postulante',
+      ]);
+      expect(JSON.stringify(resultado)).not.toContain(datos.correo);
+      expect(JSON.stringify(resultado)).not.toContain(datos.telefono);
       expect(guardar).toHaveBeenCalledTimes(1);
-      expect(actualizarEstado).not.toHaveBeenCalled();
+    },
+  );
+  it.each([
+    ['2008-10-28', true],
+    ['2008-10-27', false],
+    ['2008-10-26', false],
+  ])('oculta el nombre según la mayoría de edad para %s', async (nacimiento, menor) => {
+    const respuesta = await service.crearPostulacion({
+      ...datos,
+      nombre: 'Lucía Pérez',
+      fechaNacimiento: nacimiento,
+      nombreCompletoApoderado: 'Ana Torres',
+      correoApoderado: 'ana@example.com',
+      telefonoApoderado: '999888777',
+    });
+    const resultado = await service.obtenerSeguimientoPorNumero(`SOL-${respuesta.id}`);
+    expect(resultado.postulante).toEqual({
+      nombre: menor ? 'L*** P***' : 'Lucía Pérez',
+      menorDeEdad: menor,
+      apoderado: menor ? 'Ana Torres' : null,
+    });
+    if (menor) expect(JSON.stringify(resultado)).not.toContain('Lucía Pérez');
+    for (const privado of [nacimiento, 'ana@example.com', '999888777'])
+      expect(JSON.stringify(resultado)).not.toContain(privado);
+  });
+  it('no publica registros de origen manual ni solicitudes inexistentes', async () => {
+    const respuesta = await service.crearPostulacion(datos);
+    postulaciones[0].origen = 'manual';
+    await expect(service.obtenerSeguimientoPorNumero(String(respuesta.id))).rejects.toMatchObject({
+      status: 404,
+    });
+    await expect(service.obtenerSeguimientoPorNumero('SOL-1')).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+  it.each(['', 'SOL-', 'abc', '-1', '0', '1.2', '1e3', '9007199254740992'])(
+    'rechaza el número inválido %s',
+    async (numero) => {
+      await expect(service.obtenerSeguimientoPorNumero(numero)).rejects.toMatchObject({
+        status: 400,
+      });
     },
   );
   it('un enlace no permite consultar un registro recreado con el mismo ID', async () => {
