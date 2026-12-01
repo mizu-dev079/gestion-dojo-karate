@@ -59,7 +59,13 @@ export default function CopiarEnlace({
       <label htmlFor={id} className="mb-2 block text-sm font-semibold text-gray-700">
         {etiqueta}
       </label>
-      <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2">
+      <div
+        className={
+          solicitud
+            ? 'flex items-center gap-2'
+            : 'flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2'
+        }
+      >
         <input
           ref={campo}
           id={id}

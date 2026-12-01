@@ -1142,8 +1142,11 @@ details[open] > summary > .detalle-flecha {
   min-height: auto;
   border-radius: 0;
 }
-.postulacion-confirmacion .postulacion-clase {
-  background: #fafafa;
+.formulario-postulacion .postulacion-confirmacion .postulacion-clase {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
   box-shadow: none;
 }
 .postulacion-confirmacion .postulacion-clase :is(h2, p, span) {
@@ -1153,11 +1156,12 @@ details[open] > summary > .detalle-flecha {
   background: transparent;
   padding: 0;
 }
-.formulario-postulacion .numero-solicitud {
+.formulario-postulacion .postulacion-confirmacion .numero-solicitud {
   min-height: 2.75rem;
   border: 0;
   background: transparent;
   border-radius: 0;
+  padding-inline: 0;
   font-size: 0.875rem;
 }
 .membresia-sinplan {
