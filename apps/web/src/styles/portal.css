@@ -579,7 +579,13 @@ html:is([data-perfil="profesor"], [data-perfil="alumno"], [data-perfil="administ
   margin-top: 0.8rem;
   display: grid;
 }
-.sesion-profesor .asistente-boton {
+.asistente-boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-width: 0;
   color: #62626b;
   background: #fafafb;
   border: 1px solid #e1e1e6;
@@ -588,17 +594,36 @@ html:is([data-perfil="profesor"], [data-perfil="alumno"], [data-perfil="administ
   padding: 0.4rem 0.25rem;
   font-size: 0.78rem;
   font-weight: 650;
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    color 150ms;
 }
-.sesion-profesor .asistente-boton[aria-pressed="true"] {
+.asistente-boton:hover:not(:disabled):not([aria-pressed="true"]) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.asistente-boton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.asistente-boton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.asistente-boton[aria-pressed="true"] {
   color: #fff;
   background: #29292f;
   border-color: #29292f;
 }
-.sesion-profesor .asistente-boton[aria-pressed="true"]:before {
-  content: "✓ ";
-}
-.sesion-profesor .asistente-boton[aria-pressed="true"]:disabled {
+.asistente-boton[aria-pressed="true"]:disabled {
   opacity: 1;
+}
+.compartir-resumen .clase-imagen--compacta {
+  float: none;
+  margin: 0;
 }
 .ancla-asistencia {
   scroll-margin-top: 7rem;

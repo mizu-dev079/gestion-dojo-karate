@@ -315,6 +315,10 @@ export default function Asistencia() {
                           disabled={ocupado || (fecha > hoy() && estado !== 'avisada')}
                           onClick={() => marcar(a, estado)}
                         >
+                          <IconoPerfil
+                            nombre={estado === 'avisada' ? 'calendario' : estado}
+                            size={16}
+                          />
                           {texto}
                         </button>
                       ))}

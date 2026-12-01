@@ -66,14 +66,16 @@ export default function CompartirConvocatoria() {
 
   return (
     <main className="min-h-0 bg-[var(--page-background)] px-4 py-6">
-      <div className="mx-auto max-w-full">
+      <div className="mx-auto w-full max-w-lg">
         <section className="rounded-3xl bg-white px-5 py-7 shadow-sm">
           <div className="text-center">
             <h2 className="text-lg font-bold text-gray-900">Compartir clase</h2>
 
             {clase && (
-              <div className="mt-4 rounded-2xl bg-[var(--accent-soft)] px-4 py-3">
-                <ImagenClase nombre={clase.nivel} compacta />
+              <div className="compartir-resumen mt-4 rounded-2xl bg-[var(--accent-soft)] px-4 py-4">
+                <div className="mb-3 flex justify-center">
+                  <ImagenClase nombre={clase.nivel} compacta />
+                </div>
                 <p className="text-base font-semibold text-[var(--accent)]">
                   {clase.nivel || clase.nombre || 'Clase'}
                 </p>

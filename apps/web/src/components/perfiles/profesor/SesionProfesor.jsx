@@ -150,6 +150,10 @@ export default function SesionProfesor({
                       disabled={ocupado || (estado === 'avisada' && alumno.estado === 'avisada')}
                       onClick={() => marcarAlumno(alumno, estado)}
                     >
+                      <IconoPerfil
+                        nombre={estado === 'avisada' ? 'calendario' : estado}
+                        size={16}
+                      />
                       {texto}
                     </button>
                   ))}

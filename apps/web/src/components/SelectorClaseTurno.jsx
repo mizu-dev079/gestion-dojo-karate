@@ -1,5 +1,16 @@
 import { useState } from 'react';
-import { agruparClases, idClase, nombreTurno } from '../lib/turnos.js';
+import { etiquetaTurno as etiquetaDelTurno } from '../lib/clases.js';
+import { agruparClases, idClase } from '../lib/turnos.js';
+
+const diasCortos = {
+  Lunes: 'L',
+  Martes: 'M',
+  Miércoles: 'X',
+  Jueves: 'J',
+  Viernes: 'V',
+  Sábado: 'S',
+  Domingo: 'D',
+};
 export default function SelectorClaseTurno({
   turnos,
   valor,
@@ -57,7 +68,7 @@ export default function SelectorClaseTurno({
             className={className}
             onChange={(e) => cambiar(e.target.value)}
           >
-            <option value="">Selecciona días y edades</option>
+            <option value="">Selecciona un turno</option>
             {opciones.map((t) => (
               <option
                 key={t.id}
@@ -66,7 +77,11 @@ export default function SelectorClaseTurno({
                   t.estado === 'Inactiva' || t.configurado === false || t.cuposDisponibles === 0
                 }
               >
-                {nombreTurno(t)} · {t.horaInicio}–{t.horaFin}
+                {etiquetaDelTurno(t)}
+                {t.frecuencia?.length
+                  ? ` · ${t.frecuencia.map((dia) => diasCortos[dia] ?? dia).join('-')}`
+                  : ''}{' '}
+                · {t.horaInicio}–{t.horaFin}
                 {t.configurado === false
                   ? ' · Por configurar'
                   : t.cuposDisponibles === 0

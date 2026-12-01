@@ -21,6 +21,7 @@ const trazos = {
   historial: ['M3 11a9 9 0 1 1 2.5 7', 'M3 4v7h7', 'M12 7v5l3 2'],
   flecha: ['M5 12h14', 'm13 6 6 6-6 6'],
   presente: ['m5 12 4 4L19 6'],
+  falta: ['M6 6l12 12M18 6 6 18'],
 };
 export default function IconoPerfil({ nombre, size = 22 }) {
   return (
