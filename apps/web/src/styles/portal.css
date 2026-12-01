@@ -432,6 +432,7 @@ html:is([data-perfil="profesor"], [data-perfil="alumno"], [data-perfil="administ
 }
 .profesor-bienvenida .perfil-hero__accion {
   margin-top: 0;
+  min-height: 2.75rem;
 }
 .profesor-bienvenida .perfil-resumen {
   margin-bottom: 1.25rem;

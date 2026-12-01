@@ -40,7 +40,7 @@ export default function TarjetaClase({ clase, dias, onEditar, ocupado = false })
         <IndicadorCupos disponibles={clase.cuposDisponibles} total={clase.cupos} />
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className="turno-acciones mt-3 grid grid-cols-2 gap-2">
         <a
           href={`/postulaciones?clase=${encodeURIComponent(clase.id)}`}
           data-astro-prefetch="hover"

@@ -455,7 +455,7 @@ export default function Postulaciones() {
                         </a>
                       )}
                       {grupo === 'pendiente' && (
-                        <div className="grid grid-cols-2 gap-2 border-t border-gray-100 pt-3">
+                        <div className="postulacion-acciones grid grid-cols-2 gap-2 border-t border-gray-100 pt-3">
                           <button
                             type="button"
                             disabled={

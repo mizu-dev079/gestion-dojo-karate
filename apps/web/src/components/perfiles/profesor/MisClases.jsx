@@ -206,7 +206,7 @@ export default function MisClases() {
               <a
                 href="/calendario"
                 data-astro-prefetch="hover"
-                className="perfil-hero__accion !mt-0 !min-h-11"
+                className="perfil-hero__accion !mt-0"
               >
                 <IconoPerfil nombre="calendario" />
                 <span>Asistencia de hoy</span>

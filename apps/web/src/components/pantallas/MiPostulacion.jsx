@@ -104,7 +104,7 @@ export default function MiPostulacion() {
   const pasoActual = datos?.estado === 'pendiente' ? 1 : 2;
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-xl space-y-5 px-4 py-6 sm:py-10">
+    <main className="seguimiento-publico mx-auto min-h-dvh w-full max-w-xl space-y-5 px-4 py-6 sm:py-10">
       <header>
         <MarcaDojo />
         <h1 className="mt-5 text-2xl font-bold tracking-tight text-gray-900">Mi postulación</h1>

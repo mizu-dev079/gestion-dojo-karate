@@ -4,6 +4,27 @@
 }
 
 @media (min-width: 1100px) {
+  .postulacion-confirmacion button,
+  .seguimiento-publico button,
+  .postulacion-confirmacion > a,
+  .formulario-postulacion dialog > button,
+  .login-formulario button[type="submit"],
+  .formulario-postulacion > form > button[type="submit"] {
+    min-height: 2.5rem;
+    height: auto;
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+  .formulario-postulacion > form > button[type="submit"],
+  .postulacion-confirmacion > a,
+  .seguimiento-publico section > button {
+    display: inline-flex;
+    width: auto;
+    align-items: center;
+    justify-content: center;
+  }
   .clases-turnos > *,
   .profesor-distribucion > *,
   .postulaciones-distribucion > *,
@@ -75,11 +96,11 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    min-height: 2.875rem;
-    padding: 0.7rem 0.8rem;
-    border-radius: 0.75rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.45rem;
     color: var(--text-secondary);
-    font-size: 0.85rem;
+    font-size: 0.8125rem;
     font-weight: 600;
   }
   .escritorio-menu__enlaces svg {
@@ -222,5 +243,158 @@
   }
   .cuenta-page .cuenta-salida {
     max-width: 26rem;
+  }
+
+  /* Acciones de escritorio: tamaño intrínseco, sin estirar botones como tarjetas táctiles. */
+  html[data-perfil]
+    .admin-shell
+    .admin-content
+    button:where(:not(.persona-fila, .selector-dias__dia, .perfil-cuenta nav button)),
+  html[data-perfil]
+    .admin-shell
+    .admin-content
+    :is(a[class*="min-h-"], a.perfil-hero__accion, .perfil-accesos a):where(
+      :not(.perfil-cuenta nav a)
+    ) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: start;
+    gap: 0.4rem;
+    width: auto;
+    height: auto;
+    min-height: 2.125rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.45rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    box-shadow: none;
+    transition:
+      background-color 120ms,
+      border-color 120ms,
+      color 120ms;
+  }
+  .admin-shell .admin-content .curso-tarjeta__accion {
+    align-self: flex-start;
+    gap: 0.75rem;
+    min-width: 8rem;
+  }
+  .admin-shell .perfil-clase-turno__acciones button {
+    flex: 0 0 auto;
+  }
+  .turno-acciones,
+  .postulacion-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .postulacion-acciones {
+    justify-content: flex-end;
+  }
+  .admin-shell .admin-content .perfil-accesos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .admin-shell .admin-content .perfil-accesos a {
+    flex: 0 0 auto;
+    flex-direction: row;
+    min-height: 2.125rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    background: white;
+  }
+  .admin-shell .admin-content .perfil-accesos a:hover {
+    background: #f3f3f5;
+    border-color: #b8b8c0;
+  }
+  .admin-shell .admin-content .perfil-accesos :is(span, svg) {
+    font-size: 0.8125rem;
+  }
+  .admin-shell .admin-content .perfil-accesos svg,
+  .admin-shell .admin-content .perfil-hero__accion svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .admin-shell .admin-content .presencia-accion {
+    justify-self: end;
+    align-self: center;
+  }
+  .admin-shell .perfil-cuenta > nav :is(a, button) {
+    min-height: 2.5rem;
+    padding: 0.6rem 0.875rem;
+    border-radius: 0;
+    font-size: 0.8125rem;
+  }
+  .admin-shell .admin-content .admin-cuenta-opciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  html[data-perfil] .admin-shell .admin-content .admin-cuenta-opciones a {
+    min-height: 2.5rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 0.5rem;
+    font-size: 0.8125rem;
+  }
+  .admin-shell .admin-cuenta-opciones .perfil-icono {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .admin-shell .app-back {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.45rem;
+  }
+  html[data-perfil] .admin-shell .admin-content .selector-dias__cabecera > button {
+    flex-basis: 2rem;
+    width: 2rem;
+    min-height: 2rem;
+    padding: 0;
+    font-size: 1.25rem;
+  }
+  html[data-perfil] .admin-shell .admin-content .selector-dias__dia {
+    flex-basis: 2.125rem;
+    min-height: 3.75rem;
+    gap: 0.125rem;
+    padding: 0.25rem 0.1rem;
+    border-radius: 0.45rem;
+    box-shadow: none;
+  }
+  .admin-shell .selector-dias__tira {
+    gap: 0.25rem;
+  }
+  .admin-shell .selector-dias__dia strong {
+    font-size: 1.125rem;
+    line-height: 1.1;
+  }
+  .admin-shell .selector-dias__etiqueta {
+    font-size: 0.6875rem;
+    line-height: 1;
+  }
+  .admin-shell .directorio-herramientas {
+    align-items: center;
+  }
+  .admin-shell .directorio-filtros > summary {
+    min-height: 2.25rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.45rem;
+    font-size: 0.8125rem;
+  }
+  .admin-shell .admin-content .directorio-buscar input[type="search"] {
+    min-height: 2.25rem;
+    font-size: 0.8125rem;
+  }
+  .admin-shell .directorio-buscar {
+    border-radius: 0.45rem;
   }
 }
