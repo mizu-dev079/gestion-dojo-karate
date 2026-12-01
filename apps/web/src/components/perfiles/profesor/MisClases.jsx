@@ -203,7 +203,11 @@ export default function MisClases() {
             </div>
 
             <div className="mt-4 flex flex-wrap gap-2.5">
-              <a href="/calendario" className="perfil-hero__accion !mt-0 !min-h-11">
+              <a
+                href="/calendario"
+                data-astro-prefetch="hover"
+                className="perfil-hero__accion !mt-0 !min-h-11"
+              >
                 <IconoPerfil nombre="calendario" />
                 <span>Asistencia de hoy</span>
                 <IconoPerfil nombre="flecha" />

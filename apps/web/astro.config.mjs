@@ -12,6 +12,12 @@ export default defineConfig({
 
   integrations: [react()],
 
+  // Anticipa solo los enlaces marcados, sin ejecutar consultas privadas ni enviar formularios.
+  prefetch: {
+    prefetchAll: false,
+    defaultStrategy: 'hover',
+  },
+
   vite: {
     plugins: [tailwindcss()],
   },

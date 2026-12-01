@@ -13,6 +13,7 @@ export default function CabeceraAdministracion({ active }) {
             key={enlace.id}
             className="admin-link"
             href={enlace.href}
+            data-astro-prefetch="hover"
             aria-current={active === enlace.id ? 'page' : undefined}
           >
             <IconoPerfil nombre={enlace.icono} />

@@ -45,6 +45,7 @@ export default function NavegacionEscritorio() {
       <a
         className="escritorio-menu__marca"
         href={admin ? '/clases' : '/alumnos'}
+        data-astro-prefetch="hover"
         aria-label="Shinken Dojo — Inicio"
       >
         <MarcaDojo compacta />
@@ -61,6 +62,7 @@ export default function NavegacionEscritorio() {
           <a
             key={enlace.id}
             href={enlace.href}
+            data-astro-prefetch="hover"
             aria-current={activa(enlace.href) ? 'page' : undefined}
           >
             <IconoPerfil nombre={enlace.icono} size={20} />
@@ -69,10 +71,18 @@ export default function NavegacionEscritorio() {
         ))}
       </nav>
       <nav className="escritorio-menu__enlaces escritorio-menu__pie" aria-label="Cuenta y ayuda">
-        <a href={cuenta} aria-current={ruta === '/usuario' ? 'page' : undefined}>
+        <a
+          href={cuenta}
+          data-astro-prefetch="hover"
+          aria-current={ruta === '/usuario' ? 'page' : undefined}
+        >
           <IconoPerfil nombre="cuenta" size={20} /> Mi cuenta
         </a>
-        <a href={ayuda} aria-current={ruta === '/ajustes' ? 'page' : undefined}>
+        <a
+          href={ayuda}
+          data-astro-prefetch="hover"
+          aria-current={ruta === '/ajustes' ? 'page' : undefined}
+        >
           <IconoPerfil nombre="ayuda" size={20} /> Ayuda
         </a>
       </nav>

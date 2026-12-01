@@ -143,7 +143,7 @@ export default function PanelAlumno() {
               <ResumenPlan alumno={alumno} compacto />
             </Bienvenida>
             <nav className="perfil-accesos" aria-label={`Accesos de ${alumno.nombre}`}>
-              <a href="/calendario">
+              <a href="/calendario" data-astro-prefetch="hover">
                 <IconoPerfil nombre="calendario" />
                 <span>Asistencia</span>
               </a>

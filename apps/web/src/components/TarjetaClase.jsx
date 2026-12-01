@@ -43,12 +43,14 @@ export default function TarjetaClase({ clase, dias, onEditar, ocupado = false })
       <div className="mt-3 grid grid-cols-2 gap-2">
         <a
           href={`/postulaciones?clase=${encodeURIComponent(clase.id)}`}
+          data-astro-prefetch="hover"
           className="inline-flex min-h-11 items-center justify-center rounded-xl bg-dojo-600 px-2 py-2 text-center text-sm font-semibold text-white hover:bg-dojo-700"
         >
           Ver postulaciones
         </a>
         <a
           href={`/compartir-convocatoria?clase=${encodeURIComponent(clase.claseBaseId ?? clase.id)}${clase.turnoId !== undefined ? `&turno=${clase.id}` : ''}`}
+          data-astro-prefetch="hover"
           className="inline-flex min-h-11 items-center justify-center rounded-xl border border-dojo-200 px-2 py-2 text-center text-sm font-semibold text-dojo-700 hover:bg-dojo-50"
         >
           Compartir

@@ -60,8 +60,27 @@ function filasFisicas(libro: Libro, tabla: Tabla): Fila[] {
 const contextoLectura = new AsyncLocalStorage<{
   deteccion?: Promise<LibroPortal | null>;
   lecturas?: Map<LibroPortal, Promise<Libro>>;
+  propiedades?: WeakMap<sheets_v4.Sheets, Promise<{ data: sheets_v4.Schema$Spreadsheet }>>;
 }>();
-/** Comparte una lectura solo durante la petición; la siguiente petición vuelve a consultar Sheets. */
+/** Evita volver a pedir la estructura que ya se comprobó al detectar el libro en esta petición. */
+function propiedadesDelLibro(sheets: sheets_v4.Sheets) {
+  const contexto = contextoLectura.getStore();
+  if (contexto) contexto.propiedades ??= new WeakMap();
+  let propiedades = contexto?.propiedades?.get(sheets);
+  if (!propiedades) {
+    propiedades = sheets.spreadsheets.get({
+      spreadsheetId: env.GOOGLE_SPREADSHEET_ID,
+      fields: 'sheets.properties',
+    });
+    contexto?.propiedades?.set(sheets, propiedades);
+    const pendiente = propiedades;
+    propiedades.catch(() => {
+      if (contexto?.propiedades?.get(sheets) === pendiente) contexto.propiedades.delete(sheets);
+    });
+  }
+  return propiedades;
+}
+/** Reutiliza el resultado dentro de una petición; las peticiones simultáneas comparten solo el trabajo en curso. */
 export function conLecturaCompartida<T>(tarea: () => T): T {
   return contextoLectura.run({}, tarea);
 }
@@ -75,12 +94,15 @@ export class LibroPortal {
       contexto.lecturas ??= new Map();
       let lectura = contexto.lecturas.get(this);
       if (!lectura) {
-        lectura = this.leerActual();
+        lectura = this.leerEnCurso();
         contexto.lecturas.set(this, lectura);
         lectura.catch(() => contexto.lecturas?.delete(this));
       }
       return structuredClone(await lectura);
     }
+    return structuredClone(await this.leerEnCurso());
+  }
+  private leerEnCurso(): Promise<Libro> {
     if (!this.lecturaEnCurso) {
       const lectura = this.leerActual();
       this.lecturaEnCurso = lectura;
@@ -93,13 +115,10 @@ export class LibroPortal {
         },
       );
     }
-    return structuredClone(await this.lecturaEnCurso);
+    return this.lecturaEnCurso;
   }
   private async leerActual(): Promise<Libro> {
-    const info = await this.sheets.spreadsheets.get({
-      spreadsheetId: env.GOOGLE_SPREADSHEET_ID,
-      fields: 'sheets.properties',
-    });
+    const info = await propiedadesDelLibro(this.sheets);
     const existentes = new Set(info.data.sheets?.map((s) => s.properties?.title));
     if (existentes.has('Pagos') && existentes.has('Renovaciones'))
       throw new ConflictException(
@@ -209,6 +228,7 @@ export class LibroPortal {
     const resultado = cola.then(async () => {
       this.lecturaEnCurso = null;
       contextoLectura.getStore()?.lecturas?.delete(this);
+      contextoLectura.getStore()?.propiedades?.delete(this.sheets);
       const libro = await this.leerActual();
       const original = structuredClone(libro);
       const resultado = cambiar(libro);
@@ -434,6 +454,7 @@ export class LibroPortal {
       });
       this.lecturaEnCurso = null;
       contextoLectura.getStore()?.lecturas?.delete(this);
+      contextoLectura.getStore()?.propiedades?.delete(this.sheets);
       return resultado;
     });
     cola = resultado.catch(() => undefined);
@@ -441,12 +462,16 @@ export class LibroPortal {
   }
 }
 let deteccionEnCurso: Promise<LibroPortal | null> | null = null;
+const librosPorCliente = new WeakMap<sheets_v4.Sheets, LibroPortal>();
 export function libroNuevo(): Promise<LibroPortal | null> {
   const contexto = contextoLectura.getStore();
   if (contexto) {
-    contexto.deteccion ??= detectarLibro();
+    contexto.deteccion ??= detectarEnCurso();
     return contexto.deteccion;
   }
+  return detectarEnCurso();
+}
+function detectarEnCurso(): Promise<LibroPortal | null> {
   if (!deteccionEnCurso) {
     const deteccion = detectarLibro();
     deteccionEnCurso = deteccion;
@@ -464,10 +489,7 @@ export function libroNuevo(): Promise<LibroPortal | null> {
 async function detectarLibro(): Promise<LibroPortal | null> {
   const sheets = await crearClienteSheets();
   if (typeof sheets.spreadsheets.get !== 'function') return null;
-  const info = await sheets.spreadsheets.get({
-    spreadsheetId: env.GOOGLE_SPREADSHEET_ID,
-    fields: 'sheets.properties',
-  });
+  const info = await propiedadesDelLibro(sheets);
   if (!info?.data?.sheets?.some((s) => s.properties?.title === 'Inscripciones')) {
     if (
       info?.data?.sheets?.some((s) =>
@@ -479,7 +501,12 @@ async function detectarLibro(): Promise<LibroPortal | null> {
       );
     return null;
   }
-  return new LibroPortal(sheets);
+  let libro = librosPorCliente.get(sheets);
+  if (!libro) {
+    libro = new LibroPortal(sheets);
+    librosPorCliente.set(sheets, libro);
+  }
+  return libro;
 }
 export const texto = (v: unknown) => String(v ?? '');
 export const numero = (v: unknown) => {
