@@ -23,6 +23,14 @@ const nombresAsistencia: Record<string, string> = {
   Asistencias: 'Asistencias de alumnos',
   Sesiones: 'Sesiones y profesores',
 };
+// Variantes de títulos presentes en Sheets; conservan el mismo significado y posición.
+const encabezadosAlternativos: Partial<Record<Tabla, Record<number, readonly string[]>>> = {
+  Postulaciones: {
+    3: ['Fecha nacimiento'],
+    7: ['Celular apoderado'],
+    8: ['Correo apoderado'],
+  },
+};
 function tituloTabla(
   tabla: string,
   existentes: Set<string | null | undefined>,
@@ -154,7 +162,13 @@ export class LibroPortal {
       if (usaRenovaciones && t === 'Asistencias')
         (cabecera as string[])[5] = 'ID renovación utilizada';
       if (usaRenovaciones && t === 'Recuperaciones') (cabecera as string[])[4] = 'ID renovación';
-      if (cabecera.some((h, j) => filas[0]?.[j] !== h))
+      if (
+        cabecera.some(
+          (h, j) =>
+            filas[0]?.[j] !== h &&
+            !encabezadosAlternativos[t]?.[j]?.includes(String(filas[0]?.[j] ?? '')),
+        )
+      )
         throw new ConflictException(`Revisa los encabezados de ${t}. No se han modificado datos.`);
       const datos = filas
         .slice(1)
