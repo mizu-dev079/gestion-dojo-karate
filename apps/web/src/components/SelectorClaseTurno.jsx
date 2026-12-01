@@ -1,16 +1,7 @@
 import { useState } from 'react';
-import { etiquetaTurno as etiquetaDelTurno } from '../lib/clases.js';
+import { diasCortos, etiquetaTurno as etiquetaDelTurno } from '../lib/clases.js';
 import { agruparClases, idClase } from '../lib/turnos.js';
 
-const diasCortos = {
-  Lunes: 'L',
-  Martes: 'M',
-  Miércoles: 'X',
-  Jueves: 'J',
-  Viernes: 'V',
-  Sábado: 'S',
-  Domingo: 'D',
-};
 export default function SelectorClaseTurno({
   turnos,
   valor,

@@ -408,7 +408,10 @@ export default function Clases() {
                 >
                   ← Volver a las clases
                 </button>
-                <h2 className="text-lg font-bold">{grupoActual.nombre}</h2>
+                <h2 className="turnos-titulo text-lg font-bold">
+                  <IconoPerfil nombre="clase" size={24} />
+                  {grupoActual.nombre}
+                </h2>
                 {turnosVisibles.map((clase) => (
                   <TarjetaClase
                     key={clase.id}

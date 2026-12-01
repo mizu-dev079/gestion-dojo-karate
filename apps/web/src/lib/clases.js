@@ -1,3 +1,13 @@
+export const diasCortos = {
+  Lunes: 'L',
+  Martes: 'M',
+  Miércoles: 'X',
+  Jueves: 'J',
+  Viernes: 'V',
+  Sábado: 'S',
+  Domingo: 'D',
+};
+
 const normalizar = (nombre = '') =>
   nombre.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 

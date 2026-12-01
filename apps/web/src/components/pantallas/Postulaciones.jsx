@@ -270,6 +270,7 @@ export default function Postulaciones() {
               <p className="text-sm text-gray-600">
                 {clase.horaInicio} – {clase.horaFin} · Prof. {clase.profesor}
               </p>
+              {clase.sede && <p className="text-sm text-gray-600">{clase.sede}</p>}
               <IndicadorCupos disponibles={clase.cuposDisponibles} total={clase.cupos} compacto />
             </div>
           )}
